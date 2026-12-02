@@ -1,7 +1,8 @@
-// GitHub GraphQL queries and the shaping of their results into card data.
+// GitHub GraphQL queries and the shaping of their results into panel data.
 
 const USER_QUERY = `query ($login: String!) {
   user(login: $login) {
+    publicRepos: repositories(ownerAffiliations: OWNER, privacy: PUBLIC) { totalCount }
     repositories(ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC, first: 100) {
       nodes {
         languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
@@ -96,4 +97,14 @@ export function contributionBreakdown(collection) {
     { label: 'Issues', value: issues },
     { label: 'Other', value: Math.max(total - commits - pullRequests - issues, 0) },
   ];
+}
+
+// The numbers in the About panel, all from the API: public repositories,
+// contributions in the last 12 months and the live sites found on GitHub.
+export function aboutStats(user, projects) {
+  return {
+    repos: user.publicRepos.totalCount,
+    contributions: user.contributionsCollection.contributionCalendar.totalContributions,
+    sites: projects.length,
+  };
 }

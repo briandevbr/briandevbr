@@ -1,18 +1,73 @@
-// The README block the workflow owns: the live-projects section between the
-// showcase markers. Everything else in the README is edited by hand.
-import { escapeXml } from './crt/kit.mjs';
+// The README blocks the workflow owns. Everything visual is an image from the
+// output branch; each image's alt is the full text of its <title>.
+import { escapeXml } from './pixel/kit.mjs';
 
-// One centered card per live site, linking to the site, with the LIVE SITE
-// and SOURCE keys below it.
-export function renderShowcaseSection(projects, assetsUrl) {
+// Navigation: one image per section, 20% wide and written without spaces
+// between them, so the row never wraps; each links to an anchor below.
+export const NAV = [
+  { id: 'about', label: 'ABOUT' },
+  { id: 'education', label: 'EDUCATION' },
+  { id: 'projects', label: 'PROJECTS' },
+  { id: 'stats', label: 'STATS' },
+  { id: 'contact', label: 'CONTACT' },
+];
+
+const img = (assets, titles, file, width) => `<img src="${assets}/${file}" width="${width}" alt="${escapeXml(titles[file] ?? '')}" />`;
+const panel = (assets, titles, file) => `<p align="center">${img(assets, titles, file, '100%')}</p>`;
+
+// A row of link buttons, each its own image inside its own link.
+function buttons(assets, titles, list) {
+  const width = list.length > 2 ? '31%' : '32%';
+  return `<p align="center">${list.map(({ href, file }) => `<a href="${escapeXml(href)}">${img(assets, titles, file, width)}</a>`).join(' ')}</p>`;
+}
+
+export function contactButtons(profile, { hasCv = false } = {}) {
+  const list = [
+    { href: profile.links.linkedin, file: 'button-linkedin.svg' },
+    { href: `mailto:${profile.links.email}`, file: 'button-email.svg' },
+  ];
+  if (hasCv) list.push({ href: profile.links.cv, file: 'button-cv.svg' });
+  return list;
+}
+
+export function renderProfileBlock(profile, assets, titles, { hasCv = false } = {}) {
+  const nav = `<p align="center">${NAV.map(({ id }) => `<a href="#${id}">${img(assets, titles, `nav-${id}.svg`, '20%')}</a>`).join('')}</p>`;
+  const parts = [
+    nav,
+    panel(assets, titles, 'hero.svg'),
+    buttons(assets, titles, contactButtons(profile, { hasCv })),
+    panel(assets, titles, 'stack.svg'),
+    '<a id="about"></a>',
+    panel(assets, titles, 'about.svg'),
+    '<a id="education"></a>',
+    panel(assets, titles, 'education.svg'),
+  ];
+  if (profile.certificates?.length) parts.push('<a id="certificates"></a>', panel(assets, titles, 'certificates.svg'));
+  return parts.join('\n\n');
+}
+
+// One card per live site, linking to the site, with LIVE SITE and SOURCE below.
+export function renderShowcaseSection(projects, assets, titles) {
   const blocks = projects.map((p) => {
-    const name = escapeXml(p.name);
-    return `  <a href="${p.site}"><img src="${assetsUrl}/showcase-${p.slug}.svg" width="495" alt="${name}, live site preview: ${escapeXml(p.description)}" /></a>
-  <br />
-  <a href="${p.site}"><img src="${assetsUrl}/key-site.svg" height="40" alt="Open the ${name} live site" /></a>
-  <a href="${p.url}"><img src="${assetsUrl}/key-repo.svg" height="40" alt="${name} source code on GitHub" /></a>`;
+    const card = `showcase-${p.slug}.svg`;
+    return `<p align="center"><a href="${escapeXml(p.site)}">${img(assets, titles, card, '100%')}</a></p>
+${buttons(assets, { ...titles, 'button-site.svg': `Open the ${p.name} live site`, 'button-repo.svg': `${p.name} source code on GitHub` }, [
+    { href: p.site, file: 'button-site.svg' },
+    { href: p.url, file: 'button-repo.svg' },
+  ])}`;
   });
-  return `<div align="center">\n${blocks.join('\n  <br />\n  <br />\n')}\n</div>`;
+  return ['<a id="projects"></a>', panel(assets, titles, 'projects.svg'), ...blocks].join('\n\n');
+}
+
+export function renderFooterBlock(profile, assets, titles, { hasCv = false } = {}) {
+  return [
+    '<a id="stats"></a>',
+    panel(assets, titles, 'stats.svg'),
+    panel(assets, titles, 'snake.svg'),
+    '<a id="contact"></a>',
+    panel(assets, titles, 'contact.svg'),
+    buttons(assets, titles, contactButtons(profile, { hasCv })),
+  ].join('\n\n');
 }
 
 export function replaceBetweenMarkers(readme, name, content) {

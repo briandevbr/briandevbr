@@ -1,4 +1,4 @@
-// 24×24 icon paths for the stack chips, keyed by the item name used in
+// 24×24 icon paths for the stack strip, keyed by the item name used in
 // profile.json. Brand logos come from Simple Icons 15.0.0 (CC0-1.0,
 // https://simpleicons.org); "REST APIs" and "SQL" are not brands and are
 // drawn here. An item missing from this map gets a chip without a logo.

@@ -18,23 +18,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Test the card generator
+      - name: Test the panel generator
         run: node --test scripts/test/*.test.mjs
 
       # Created by the runner user: the snake container runs as root, and a
-      # dist/ it created would be read-only for the card generator.
+      # dist/ it created would be read-only for the panel generator.
       - name: Prepare the output folder
         run: mkdir -p dist
 
-      # Colors match SNAKE in scripts/crt/kit.mjs (checked by workflow.test.mjs).
+      # Colors follow THEME in scripts/pixel/kit.mjs (checked by workflow.test.mjs):
+      # changing the theme means pasting `snkColorParams()` from the kit here.
       - name: Generate the snake from the contribution graph
         uses: Platane/snk@v3
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/snake-raw.svg?color_snake=#8cffa8&color_dots=#0a1f12,#0e4429,#006d32,#26a641,#39d353
+            dist/snake-raw.svg?color_snake=#ffd895&color_dots=#202029,#4a3416,#8a5b17,#d68a1f,#ffad3b
 
-      - name: Draw the CRT banner and cards
+      - name: Draw the pixel-art panels
         run: node scripts/generate-cards.mjs
         env:
           GITHUB_USER: ${{ github.repository_owner }}
@@ -54,7 +55,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # Authored as the profile owner so the bot never shows up as a contributor.
-      - name: Commit README if the live-projects block changed
+      - name: Commit README if a generated block changed
         run: |
           git config user.name "briandevbr"
           git config user.email "briandevbr@gmail.com"

@@ -1,0 +1,164 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { BUTTONS, renderButton, renderHero, renderNavItem } from '../pixel/hero.mjs';
+import { PAD, SHADOW, W, plain } from '../pixel/kit.mjs';
+import { litBlocks, pathStops, renderAbout, renderCertificates, renderContact, renderEducation, renderSectionTitle, renderShowcase, renderStack, renderStats, wrapSnake } from '../pixel/sections.mjs';
+
+const PROFILE = JSON.parse(await readFile(new URL('../../profile.json', import.meta.url), 'utf8'));
+const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+const STATS = { repos: 12, contributions: 352, sites: 3 };
+const LANGS = [{ name: 'JavaScript', percent: 60 }, { name: 'PowerShell', percent: 25 }, { name: 'Jupyter Notebook', percent: 15 }];
+const SLICES = [{ label: 'Commits', value: 318 }, { label: 'Pull requests', value: 14 }, { label: 'Issues', value: 6 }, { label: 'Other', value: 14 }];
+const SNAKE = '<?xml version="1.0"?><svg viewBox="-16 -32 880 192" width="880" height="192" xmlns="http://www.w3.org/2000/svg"><desc>Generated with https://github.com/Platane/snk</desc><rect width="12" height="12"/></svg>';
+const PROJECT = { name: 'editorial-da-mentira', site: 'https://daviperrelli15.github.io/editorial-da-mentira/', description: 'Browser game about fake news.', status: 'Team game', languages: ['JavaScript', 'HTML'] };
+
+// The words a reader sees: the content of every <text>, tags and entities removed.
+const words = (svg) => [...svg.matchAll(/<text[^>]*>([\s\S]*?)<\/text>/g)]
+  .map((m) => m[1].replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, (_, c) => String.fromCharCode(+c)))
+  .join(' ').replace(/\s+/g, ' ');
+const viewBox = (svg) => svg.match(/viewBox="0 0 (\d+) (\d+(?:\.\d+)?)"/).slice(1).map(Number);
+
+const PANELS = {
+  hero: renderHero(PROFILE),
+  stack: renderStack(PROFILE.stack),
+  about: renderAbout(PROFILE.about, STATS),
+  education: renderEducation(PROFILE.education),
+  certificates: renderCertificates([{ name: 'Responsive Web Design', issuer: 'freeCodeCamp', date: '2026-06' }]),
+  projects: renderSectionTitle('ON THE AIR', 'LIVE PROJECTS', 'Click a card to open the site.'),
+  showcase: renderShowcase(PROJECT, JPEG),
+  stats: renderStats(LANGS, SLICES),
+  snake: wrapSnake(SNAKE),
+  contact: renderContact(PROFILE.contact),
+};
+
+test('every panel has the same width and frame', () => {
+  for (const [name, svg] of Object.entries(PANELS)) {
+    assert.equal(viewBox(svg)[0], W, name);
+    assert.ok(svg.includes(`width="${W - SHADOW}"`) || svg.includes('<path'), name);
+  }
+});
+
+test('every image is labelled, titled and still under reduced motion', () => {
+  const all = { ...PANELS, nav: renderNavItem('ABOUT'), ...Object.fromEntries(Object.keys(BUTTONS).map((k) => [`button-${k}`, renderButton(k)])) };
+  for (const [name, svg] of Object.entries(all)) {
+    assert.match(svg, /role="img"/, name);
+    const label = svg.match(/aria-label="([^"]+)"/)?.[1];
+    assert.ok(label && label.length > 3, name);
+    assert.ok(svg.includes(`<title>${label}</title>`), `${name}: title equals aria-label`);
+    assert.match(svg, /prefers-reduced-motion: reduce/, name);
+  }
+});
+
+// Smooth and light: keyframes only move (transform) and fade (opacity), and
+// entrances keep their final frame.
+test('animations use only transform and opacity', () => {
+  for (const [name, svg] of Object.entries(PANELS)) {
+    for (const [, body] of svg.matchAll(/@keyframes [\w-]+\{((?:[^{}]*\{[^{}]*\})*)\}/g)) {
+      for (const [, decls] of body.matchAll(/\{([^{}]*)\}/g)) {
+        for (const decl of decls.split(';').filter(Boolean)) {
+          const prop = decl.split(':')[0].trim();
+          assert.ok(['transform', 'opacity', 'animation-timing-function'].includes(prop), `${name}: ${decl}`);
+        }
+      }
+    }
+    for (const [anim] of svg.matchAll(/animation:enter[^"]*/g)) assert.match(anim, /both$/, name);
+    assert.doesNotMatch(svg, /filter\s*:/, name);
+  }
+});
+
+test('nothing is loaded from outside the image', () => {
+  for (const [name, svg] of Object.entries(PANELS)) assert.doesNotMatch(svg, /(href|src)="https?:/, name);
+});
+
+test('the hero types every role and blinks', () => {
+  const svg = PANELS.hero;
+  PROFILE.hero.roles.forEach((role, i) => {
+    assert.match(svg, new RegExp(`@keyframes rv${i}\\{`), role);
+    assert.ok(svg.includes(role) || svg.includes('aria-label'), role);
+  });
+  assert.match(svg, /animation:eyes/);
+  assert.match(svg, /animation:float/);
+  assert.match(svg, /animation:spark/);
+  for (const role of PROFILE.hero.roles) assert.ok(svg.match(/<title>([^<]+)/)[1].includes(role.replace(/&/g, '&#38;')), role);
+  assert.ok(words(svg).includes(plain(PROFILE.hero.tagline).split(' ').slice(0, 3).join(' ')));
+});
+
+// The float runs outside the sprite's scale, so it moves 9 screen pixels and
+// the bust never lifts off the panel's bottom edge.
+test('the avatar floats in screen pixels', () => {
+  assert.match(PANELS.hero, /<g style="animation:float 5s ease-in-out infinite"><g transform="scale\(5\)">/);
+  assert.match(PANELS.hero, /@keyframes float\{0%,100%\{transform:translateY\(0\)\}50%\{transform:translateY\(-9px\)\}\}/);
+});
+
+test('hero sparkles stay inside the frame', () => {
+  for (const [, x, y] of PANELS.hero.matchAll(/<g transform="translate\(([\d.]+) ([\d.]+)\)"><g style="transform-box:fill-box;transform-origin:center;animation:spark/g)) {
+    assert.ok(+x > PAD && +x < W - SHADOW - 24, `x ${x}`);
+    assert.ok(+y > 16 && +y < viewBox(PANELS.hero)[1] - 24, `y ${y}`);
+  }
+});
+
+test('About shows the whole text from profile.json', () => {
+  const seen = words(PANELS.about);
+  const { lead, intro, processes, mission, studying } = PROFILE.about;
+  for (const source of [lead, intro, ...processes.map((p) => p.text), mission, ...studying]) {
+    assert.ok(seen.includes(plain(source)), `missing: ${plain(source).slice(0, 60)}`);
+  }
+});
+
+test('About numbers are the ones given', () => {
+  assert.match(PANELS.about, /aria-label="[^"]*12 public repos, 352 contributions in 12 months, 3 live sites/);
+});
+
+test('the path walks from the first start to now, then the expected end', () => {
+  const stops = pathStops(PROFILE.education);
+  assert.deepEqual(stops.map((s) => s.date), ['FEB 2026', 'MAR 2026', 'AUG 2026', 'NOW', '2028?']);
+  assert.equal(stops.filter((s) => s.now).length, 1);
+  assert.match(PANELS.education, /animation:pamv/);
+  assert.match(PANELS.education, /animation:paxp/);
+});
+
+test('education cards put the current entry first', () => {
+  const seen = words(PANELS.education);
+  const current = PROFILE.education.find((e) => e.current);
+  const others = PROFILE.education.filter((e) => !e.current);
+  // Path names come first in the text; the cards are the last mention.
+  for (const e of others) assert.ok(seen.lastIndexOf(current.title) < seen.lastIndexOf(e.title), e.title);
+});
+
+test('the stack strip scrolls and rejects long names', () => {
+  assert.match(PANELS.stack, /@keyframes marquee/);
+  assert.throws(() => renderStack({ groups: [{ items: ['A REALLY LONG NAME'] }], next: [] }), /stack item too long/);
+});
+
+test('a long site address breaks after a slash and stays in the panel', () => {
+  const lines = [...PANELS.showcase.matchAll(/<text x="([\d.]+)"[^>]*>(daviperrelli15[^<]*|editorial-da-mentira)<\/text>/g)];
+  assert.deepEqual(lines.map((m) => m[2]), ['daviperrelli15.github.io/', 'editorial-da-mentira']);
+  assert.match(PANELS.showcase, /<image href="data:image\/jpeg;base64,/);
+  assert.throws(() => renderShowcase({ ...PROJECT, name: 'x'.repeat(23) }, JPEG), /showcase name too long/);
+});
+
+test('stats keep long labels inside their box', () => {
+  const seen = words(PANELS.stats);
+  assert.ok(seen.includes('Pull requests'));
+  assert.ok(seen.includes('Jupyter…') || seen.includes('Jupyter Not…') || /Jupyter[^ ]*…/.test(seen), seen);
+  assert.equal(litBlocks(60, 60), 10);
+  assert.equal(litBlocks(0.4, 60), 1);
+  assert.match(renderStats([], SLICES), /No public code yet\./);
+});
+
+test('the snake is nested markup, never an image', () => {
+  assert.match(PANELS.snake, /<svg x="[\d.]+" y="[\d.]+" width="[\d.]+" height="[\d.]+" viewBox="-16 -32 880 192">/);
+  assert.doesNotMatch(PANELS.snake, /<image|<desc>|<\?xml/);
+  assert.throws(() => wrapSnake('<svg></svg>'), /snake SVG without viewBox/);
+});
+
+test('buttons and nav items say where they go', () => {
+  assert.match(renderButton('linkedin'), /aria-label="LinkedIn"/);
+  assert.match(renderNavItem('EDUCATION'), /aria-label="Go to education"/);
+  assert.throws(() => renderButton('tiktok'), /Unknown button: tiktok/);
+});
+
+test('contact shows its line', () => {
+  assert.ok(words(PANELS.contact).includes(PROFILE.contact.text));
+});

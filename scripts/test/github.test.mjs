@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { contributionBreakdown, fetchRepo, topLanguages } from '../github.mjs';
+import { aboutStats, contributionBreakdown, fetchRepo, fetchUser, topLanguages } from '../github.mjs';
 
 const collection = (commits, prs, issues, total) => ({
   totalCommitContributions: commits,
@@ -62,4 +62,19 @@ test('fetchRepo reads owner/name entries', async () => {
 test('fetchRepo fails clearly for a missing repository', async () => {
   stubFetch(null);
   await assert.rejects(fetchRepo({ repo: 'nope', site: 's', status: 'st' }, 'briandevbr', 't'), /Repository not found: briandevbr\/nope/);
+});
+
+test('About numbers: public repos, contributions in 12 months, live sites', () => {
+  const user = { publicRepos: { totalCount: 12 }, contributionsCollection: collection(318, 14, 6, 352) };
+  assert.deepEqual(aboutStats(user, [{}, {}, {}]), { repos: 12, contributions: 352, sites: 3 });
+});
+
+test('the user query asks for public repositories only', async () => {
+  let query = '';
+  globalThis.fetch = async (_url, init) => {
+    query = JSON.parse(init.body).query;
+    return { ok: true, json: async () => ({ data: { user: {} } }) };
+  };
+  await fetchUser('briandevbr', 't');
+  assert.match(query, /publicRepos: repositories\(ownerAffiliations: OWNER, privacy: PUBLIC\) \{ totalCount \}/);
 });

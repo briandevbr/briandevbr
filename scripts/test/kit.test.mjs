@@ -1,69 +1,90 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GLYPHS, PALETTE, mono, pixelText, screen, snkColorParams, svgDoc, timeline, wrap } from '../crt/kit.mjs';
+import { C, GLYPHS, THEME, THEMES, W, checkPixel, measure, paragraph, pixelText, pixelWidth, snkColorParams, svgDoc, useTheme, wrapRich } from '../pixel/kit.mjs';
 
-test('pixelText measures 6 columns per character minus the last gap', () => {
-  const name = pixelText('DAVID BRIAN', 0, 0, 10, '#fff');
-  assert.equal(name.width, 650);
-  assert.equal(name.height, 70);
+const ROLES = ['label', 'bg', 'bg2', 'bg3', 'line', 'frame', 'frameHi', 'text', 'muted', 'accent', 'accentHi', 'accentLo'];
+
+test('the active theme is one line and exists', () => {
+  assert.ok(THEMES[THEME], THEME);
+  assert.equal(C, THEMES[THEME]);
 });
 
-test('pixelText accepts lowercase by drawing it uppercase', () => {
-  assert.doesNotThrow(() => pixelText('fatos.online', 0, 0, 3, '#fff'));
-});
-
-test('pixelText rejects characters the font does not have', () => {
-  assert.throws(() => pixelText('Ã', 0, 0, 3, '#fff'), /Unsupported pixel character: "Ã"/);
-});
-
-test('every glyph is 7 rows of 5 columns', () => {
-  for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-/:><_ ') {
-    const rows = GLYPHS[ch]?.split(' ');
-    assert.equal(rows?.length, 7, `glyph ${ch}`);
-    assert.ok(rows.every((r) => /^[01]{5}$/.test(r)), `glyph ${ch}`);
+test('every theme fills every color role', () => {
+  assert.deepEqual(Object.keys(THEMES).sort(), ['amber', 'electric', 'sakura', 'terminal']);
+  for (const [name, theme] of Object.entries(THEMES)) {
+    for (const role of ROLES) assert.ok(theme[role], `${name}.${role}`);
+    for (const role of ROLES.slice(1)) assert.match(theme[role], /^#[0-9a-f]{6}$/i, `${name}.${role}`);
+    assert.equal(theme.snake.levels.length, 5, `${name} snake levels`);
+    assert.match(theme.snake.snake, /^#[0-9a-f]{6}$/i);
   }
 });
 
-test('mono pins the text width to 0.6 × size per character', () => {
-  assert.match(mono(0, 0, 'abc', 20, '#fff'), /textLength="36\.0"/);
-});
-
-test('wrap truncates the last allowed line with an ellipsis', () => {
-  assert.deepEqual(wrap('a b c d e f', 3, 2), ['a b', 'c…']);
-});
-
-test('screen has two effect levels', () => {
-  const args = { width: 100, height: 50, label: 'x', body: '' };
-  assert.match(screen({ ...args, level: 'strong' }), /opacity="\.38"/);
-  assert.match(screen({ ...args, level: 'light' }), /opacity="\.16"/);
-});
-
-test('every document is labelled and honours reduced motion', () => {
-  const docs = [
-    screen({ width: 100, height: 50, label: 'Card', body: '', level: 'light' }),
-    svgDoc({ width: 10, height: 10, label: 'Key', body: '' }),
-  ];
-  for (const doc of docs) {
-    assert.match(doc, /role="img"/);
-    assert.match(doc, /<title>[^<]+<\/title>/);
-    assert.match(doc, /aria-label="[^"]+"/);
-    assert.match(doc, /prefers-reduced-motion: reduce/);
+test('text and accent stand out from the panel background', () => {
+  const lum = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  for (const [name, t] of Object.entries(THEMES)) {
+    assert.ok(contrast(t.text, t.bg) >= 7, `${name} text`);
+    assert.ok(contrast(t.muted, t.bg) >= 4.5, `${name} muted`);
+    assert.ok(contrast(t.accent, t.bg) >= 4.5, `${name} accent`);
   }
 });
 
-test('screen escapes the label', () => {
-  assert.match(screen({ width: 1, height: 1, label: 'A & B', body: '', level: 'light' }), /<title>A &#38; B<\/title>/);
+test('useTheme switches the colors and rejects unknown names', () => {
+  try {
+    assert.equal(useTheme('amber'), THEMES.amber);
+    assert.equal(C, THEMES.amber);
+    assert.throws(() => useTheme('neon'), /Unknown theme: neon/);
+  } finally {
+    useTheme(THEME);
+  }
 });
 
-test('typing cover rests to the right of the text and slides in steps', () => {
-  const t = timeline();
-  const cover = t.type(10, 50, 6, 16, 0.3);
-  assert.match(cover, /x="67\.6"/);
-  assert.match(cover, /steps\(6\)/);
-  assert.match(cover, new RegExp(`fill="${PALETTE.screen}"`));
-  assert.match(t.css.join(''), /translateX\(-57\.6px\)/);
+test('snake colors come from the theme', () => {
+  assert.equal(snkColorParams(THEMES.terminal), 'color_snake=#8cffa8&color_dots=#0a1f12,#0e4429,#006d32,#26a641,#39d353');
 });
 
-test('snake colors match the kit', () => {
-  assert.equal(snkColorParams(), 'color_snake=#8cffa8&color_dots=#0a1f12,#0e4429,#006d32,#26a641,#39d353');
+test('every pixel glyph is 5 columns by 7 rows', () => {
+  for (const [ch, glyph] of Object.entries(GLYPHS)) {
+    const rows = glyph.split(' ');
+    assert.equal(rows.length, 7, ch);
+    rows.forEach((r) => assert.match(r, /^[01]{5}$/, ch));
+  }
+});
+
+test('pixel text measures 6 columns per character', () => {
+  assert.equal(pixelWidth('AB', 3), 33);
+  const t = pixelText('Hi!', 0, 0, 2, '#fff');
+  assert.equal(t.width, 34);
+  assert.equal(t.height, 14);
+  assert.throws(() => checkPixel('Olá', 'hero.label'), /hero\.label: "Á" is not in the pixel font/);
+});
+
+test('paragraphs wrap inside their width', () => {
+  const source = 'Node.js, Express and the terminal — one **small tested module** at a time.';
+  const lines = wrapRich(source, 22, 200);
+  assert.ok(lines.length > 1);
+  for (const line of lines) {
+    const width = line.reduce((sum, run) => sum + measure(run.text, 22, run.bold), 0);
+    assert.ok(width <= 200 + 0.5, JSON.stringify(line));
+  }
+  assert.equal(lines.flat().map((r) => r.text).join(' ').replace(/\s+/g, ' '), source.replace(/\*\*/g, ''));
+  assert.equal(paragraph(source, { x: 0, y: 0, size: 22, width: 200, fill: '#fff' }).lines, lines.length);
+});
+
+// Panels are 840 wide and shown at 100%: on a 390 px phone the reading text
+// must stay at about 10 px.
+test('reading text stays legible at phone width', () => {
+  assert.ok((22 * 390) / W >= 10);
+});
+
+test('documents are labelled images with reduced motion', () => {
+  const svg = svgDoc({ height: 10, label: 'A & B', body: '' });
+  assert.match(svg, /role="img"/);
+  assert.match(svg, /aria-label="A &#38; B"/);
+  assert.match(svg, /<title>A &#38; B<\/title>/);
+  assert.match(svg, /shape-rendering="crispEdges"/);
+  assert.match(svg, /@media \(prefers-reduced-motion: reduce\)\{\*\{animation:none!important\}\}/);
 });

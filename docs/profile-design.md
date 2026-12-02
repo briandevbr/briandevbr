@@ -1,304 +1,219 @@
-# Perfil briandevbr — design do terminal CRT verde
+# Perfil briandevbr — design pixel art
 
-> Especificação aprovada em 09/11/2026. Descreve como o perfil é montado e
-> serve de manual para editar o conteúdo. Mockups: rascunhos publicados
-> durante o design (banner, cards e README completo nos dois temas).
+> Substitui o design do terminal CRT verde. Descreve como o perfil é montado e
+> serve de manual para editar conteúdo, cores e animações.
 
 ## 1. Objetivo
 
-O perfil fala com dois públicos, em camadas:
+Um perfil profissional com tema de **pixel art**: quem abre vê um dev full-stack
+caprichoso, não um perfil infantil ou poluído. Tudo o que é visual é imagem no
+mesmo estilo (nada de Markdown solto quebrando o visual), e cada imagem traz o
+texto completo no `alt` e no `aria-label`.
 
-1. **Topo (personalidade):** um banner animado de monitor CRT que prende quem
-   abre o perfil.
-2. **Conteúdo (recrutador):** seções curtas que se leem em 30 segundos — quem
-   eu sou, o que uso, o que está no ar e como falar comigo.
+Critérios:
 
-Critérios de sucesso:
-
-- O banner e os cards ficam legíveis no celular (tela de ~390 px).
-- Nada repete o que a página do GitHub já mostra (repositórios fixados,
-  seguidores, gráfico de contribuições).
-- Nenhum serviço de terceiro desenha imagem do perfil; tudo sai do workflow
-  deste repositório.
+- Legível no celular: nenhum texto importante abaixo de ~10 px com o painel
+  mostrado a 390 px de largura.
+- Bonito nos dois temas do GitHub: cada painel tem fundo e moldura próprios,
+  como uma janela de jogo.
+- Nenhum serviço de terceiro desenha imagem; tudo sai do workflow deste repo.
 - Todo commit, inclusive os automáticos, é de `briandevbr`.
+- Só números reais (API do GitHub). Certificados só quando existirem.
 
-## 2. Decisões tomadas
+## 2. Estrutura do README
 
-| Tema | Decisão |
+O README tem três blocos gerados, entre marcadores. O resto do arquivo é livre.
+
+```text
+<!-- profile:start -->
+  [ nav: ABOUT | EDUCATION | PROJECTS | STATS | CONTACT ]   5 imagens, 20% cada, cada uma com link
+  [ hero ]            rótulo, "HI, I'M DAVID", cargo digitado, frase, avatar com brilho
+  [ LINKEDIN ] [ EMAIL ] [ DOWNLOAD CV ]                    botões; o de CV só com o PDF no repo
+  [ stack ]           faixa com logos deslizando devagar
+  #about      [ about ]       texto, cena do setup, 3 números reais, processos, missão, estudando
+  #education  [ education ]   caminho de fases com o mini avatar + cards
+  #certificates [ certificates ]  só se profile.json tiver certificados
+<!-- profile:end -->
+<!-- showcase:start -->
+  #projects   [ LIVE PROJECTS ] + um card por site, com [ LIVE SITE ] [ SOURCE ]
+<!-- showcase:end -->
+<!-- footer:start -->
+  #stats      [ stats ]       linguagens + rosca de contribuições
+              [ snake ]       cobrinha do Platane/snk aninhada na moldura
+  #contact    [ contact ]     + botões LINKEDIN / EMAIL
+<!-- footer:end -->
+```
+
+Regras do README:
+
+- A nav é escrita **sem espaço** entre os links e cada item tem `width="20%"`:
+  a linha nunca quebra no celular. Cada item leva a uma âncora `<a id="…">`
+  que existe mais abaixo (o GitHub prefixa `user-content-`; o link `#about`
+  funciona assim mesmo).
+- Botões: 32% de largura (31% com três), cada um sua própria imagem dentro do
+  seu próprio link. Nada parece botão sem ser.
+- Painéis: `width="100%"`. Todos têm a mesma largura (840), a mesma moldura e o
+  mesmo espaçamento interno (`PAD = 44`).
+- `alt` de cada imagem = o `<title>` do SVG, extraído pelo gerador.
+
+## 3. Arquivos
+
+| Arquivo | Papel |
 |---|---|
-| Conceito | Terminal |
-| Banner | Monitor CRT: boot, nome em pixels, cargo digitado |
-| Alcance do CRT | Perfil inteiro: todo card é uma telinha CRT, escura nos dois temas |
-| Cor | Verde de terminal, da escala de contribuições do GitHub (mais frio que o verde-limão `#7EE32A`) |
-| Prints dos sites | Cor real dentro da telinha |
-| Construção | O gerador existente (`scripts/`) desenha tudo; nada de SVG feito à mão |
-| Texto | About e títulos continuam Markdown (leitura, cópia, leitor de tela) |
-| Idioma do README | Inglês |
+| `profile.json` | Todo o conteúdo: hero, links, about, education, certificates, contact, stack |
+| `showcase.json` | Sites no ar (repo, site, print, descrição, status) — inalterado |
+| `assets/avatar.json` | Avatar como dados: paleta, retrato 60×60, quadro de piscar, mini 20×29 (3 quadros) |
+| `scripts/pixel/kit.mjs` | **Cores (uma linha)**, temas, fonte pixel 5×7, texto, moldura, `svgDoc` |
+| `scripts/pixel/sprite.mjs` | Lê o avatar e desenha sprites com `<rect>` mesclados |
+| `scripts/pixel/hero.mjs` | Hero, itens da nav, botões |
+| `scripts/pixel/scenes.mjs` | Cena do setup (About) e caminho de fases (Education) |
+| `scripts/pixel/sections.mjs` | Stack, About, Education, Certificates, projetos, Stats, Snake, Contact |
+| `scripts/pixel/icons.mjs` | Logos da stack (veio de `crt/icons.mjs`) |
+| `scripts/profile.mjs` | Valida `profile.json` com limites e mensagens claras |
+| `scripts/github.mjs` | API do GitHub (GraphQL) + `aboutStats` |
+| `scripts/readme.mjs` | Os três blocos do README |
+| `scripts/generate-cards.mjs` | Orquestra: valida, busca, desenha em `dist/`, atualiza o README |
+| `scripts/preview.mjs` | Prévia local sem token: `node scripts/preview.mjs` → `_preview/index.html` |
 
-Saem do perfil: a seção 📌 Projects (cards de repositório) e o `projects.json`,
-a faixa de números (contribuições, repos, seguidores, desde), o card de streak
-(serviço de terceiro), o typing SVG (as frases vão para o banner) e a linha
-`ADS Student · …` (vai para o about).
+## 4. Cores
 
-## 3. Estrutura do README
+Uma linha decide a paleta, em `scripts/pixel/kit.mjs`:
 
-```text
-[ banner CRT ]
-[ divisor ]
-### `$ cat about.md`              texto: about + "working on", enxutos
-[ divisor ]
-### `$ ls -l ~/stack`             card: pastas com etiquetas e logos, next/ em fila
-[ divisor ]
-### `$ ls ~/live-projects`        bloco gerado: um card por site + teclas LIVE SITE / SOURCE
-[ divisor ]
-### `$ stats`                     cards: linguagens e rosca, um embaixo do outro
-[ divisor ]
-### `$ ./snake --contributions`   cobrinha verde dentro da moldura CRT
-[ divisor ]
-### `$ contact --help`            teclas LINKEDIN e EMAIL
+```js
+export const THEME = 'amber';
 ```
 
-- Banner, divisores e cobrinha: `width="100%"`.
-- Cards: `width="495"`, centralizados, um por linha (lado a lado, no celular,
-  cada um cairia para ~175 px e ficaria ilegível).
-- Teclas: `height="40"`, cada uma dentro do seu link.
-- Imagens vêm da branch `output`
-  (`https://raw.githubusercontent.com/briandevbr/briandevbr/output/<arquivo>.svg`).
-  Como toda tela é escura nos dois temas, cada SVG tem uma versão só e o README
-  usa `<img>` simples, sem `<picture>`.
-- Só o bloco entre `<!-- showcase:start -->` e `<!-- showcase:end -->` é
-  reescrito pelo workflow. O resto do README é editado à mão.
+Temas: `sakura` (marinho + rosa), `electric` (marinho + azul elétrico),
+`amber` (escuro + âmbar), `terminal` (o verde de antes). Todos preenchem os
+mesmos papéis: `bg`, `bg2`, `bg3`, `line`, `frame`, `frameHi`, `text`, `muted`,
+`accent`, `accentHi`, `accentLo` e `snake` (5 níveis + cor da cobra). Os
+objetos das cenas (madeira, caneca, planta…) têm cores fixas em `PROPS`.
 
-## 4. Kit CRT (`scripts/crt/kit.mjs`)
+Ao trocar o tema, a cobrinha precisa das mesmas cores no workflow (ela é
+desenhada pelo Platane/snk antes do gerador). O teste `workflow.test.mjs` falha
+e mostra a linha exata para colar em `.github/workflows/snake.yml`, ou:
 
-### Paleta
-
-| Papel | Cor | Uso |
-|---|---|---|
-| `screen` | `#04100A` | fundo de toda tela |
-| `bezel` | `#0F3D22` | borda arredondada da tela |
-| `track` | `#0A2416` | trilho apagado das barras |
-| `deep` | `#0E4429` | fatia "Other" da rosca, nível 1 da cobrinha |
-| `mid` | `#1B7A3C` | fatia "Pull requests" |
-| `dim` | `#4FAE6A` | texto secundário, boot, rótulos (contraste 7,0:1) |
-| `phos` | `#39D353` | fósforo: nome, títulos, dados (9,8:1) |
-| `hot` | `#8CFFA8` | destaque: `OK`, cursor, valores (15,7:1) |
-| `pale` | `#D2FFDD` | fatia "Issues" |
-
-Cobrinha: níveis `#0A1F12`, `#0E4429`, `#006D32`, `#26A641`, `#39D353`;
-cobra `#8CFFA8`.
-
-### Efeitos em dois níveis
-
-| | Banner (forte) | Cards (leve) |
-|---|---|---|
-| Scanlines | opacidade .38 | opacidade .16 |
-| Vinheta | .70 | .45 |
-| Brilho de fósforo | blur 2,4 em todo o texto | nenhum em texto de dado |
-| Piscada | sim (6 s, sutil) | não |
-| Faixa de luz descendo | sim (7 s) | não |
-
-### Tipografia
-
-- **Fonte em pixels 5×7**, desenhada como retângulos: A–Z, 0–9 e
-  `. - / : > < _` e espaço. Usada no nome, nos títulos dos cards, nos nomes
-  dos sites, no total da rosca e nas teclas. Fica igual em qualquer sistema.
-- **Monoespaçada com largura travada** (`textLength`, 0,6 × tamanho por
-  caractere) para o resto. A pilha é
-  `ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace`.
-  A largura travada mantém o layout e o efeito de digitação alinhados em
-  qualquer fonte instalada.
-
-### Regras
-
-- **Legibilidade:** texto de card com no mínimo 14 px na largura nativa
-  (495 px), o que dá ~10 px no celular. No banner, as linhas de cargo têm
-  20 px; as linhas de boot (14 px) são decorativas.
-- **Animação:** roda uma vez e fica no estado final. Só ficam em loop o cursor,
-  a piscada e a faixa do banner, o pulso do divisor e a cobrinha.
-- **Estado de repouso:** todo elemento animado tem como posição natural o
-  estado final; a animação parte do estado inicial com `animation-fill-mode:
-  both`. Com `prefers-reduced-motion: reduce`, todo SVG desliga as animações
-  e mostra a tela pronta.
-- **Digitação:** um retângulo da cor da tela cobre o texto e desliza um
-  caractere por vez (`steps(n)`). A posição natural da capa é à direita do
-  texto, onde não há nada.
-- **Gráficos monocromáticos:** cada fatia ou barra se distingue por tom e por
-  separação de 2–2,5 px na cor da tela, e todo valor vem escrito. Cor nunca é
-  a única pista.
-- **Acessibilidade:** todo SVG tem `role="img"`, `<title>` e `aria-label` com
-  o conteúdo em texto; o README repete isso no `alt`.
-
-## 5. Banner e divisor (`scripts/crt/banner.mjs`)
-
-### Banner (720 × 276, efeitos fortes)
-
-Ordem da animação:
-
-1. 0,2 s, 0,55 s, 0,9 s: três linhas de boot `[ OK ] <mensagem>` (14 px, `dim`,
-   `OK` em `hot`).
-2. ~1,35 s: o nome acende letra por letra em pixels de 10 px (`phos`), com uma
-   capa que desliza em `steps(<letras>)` por 0,9 s.
-3. Em seguida, as linhas de cargo são digitadas (20 px, `hot`), 35 ms por
-   caractere, uma depois da outra.
-4. O cursor (bloco `hot`) aparece no fim da última linha e pisca em loop.
-
-O tamanho do pixel do nome se ajusta para caber em 656 px
-(`min(10, 656 / (6 × letras − 1))`).
-
-### Divisor (720 × 14)
-
-Faixa de tela com borda `bezel`, traço tracejado `dim` (8/6) e um pulso de luz
-`hot` de 180 px que atravessa em 4,5 s, em loop.
-
-## 6. Cards (`scripts/crt/cards.mjs`, efeitos leves)
-
-Todo card tem a mesma linha de título: nome em pixels de 3 px (`phos`) à
-esquerda e um comando em monoespaçada de 13 px (`dim`) à direita.
-
-| Card | Arquivo | Conteúdo |
-|---|---|---|
-| Stack | `stack.svg` | uma pasta por área (`backend/`, `web/`, `tooling/`) com cada ferramenta numa etiqueta de duas cores: logo à esquerda, nome em maiúsculas à direita; as etiquetas quebram de linha antes de sair do card; `next/` fica tracejado, apagado e marcado `# queued` |
-| Linguagens | `languages.svg` | 6 linguagens; barra de 20 blocos por linha, escala relativa à maior; `%` em `hot` |
-| Contribuições | `contributions.svg` | rosca (commits `phos`, PRs `mid`, issues `pale`, other `deep`), total em pixels no centro com rótulo `TOTAL`, legenda com valor e `%`, nota "Other = new repos, reviews, private" |
-| Site no ar | `showcase-<owner>-<repo>.svg` | `$ open <host>`, print 2:1 na cor real com moldura, nome em pixels, `[ STATUS ]`, descrição (até 3 linhas de 52 caracteres), linguagens |
-| Teclas | `key-site.svg`, `key-repo.svg`, `key-linkedin.svg`, `key-email.svg` | `> LIVE SITE` acesa (fundo `phos`); as outras apagadas (contorno) |
-| Cobrinha | `snake.svg` | moldura 912 × 252 com `$ ./snake --contributions` e o SVG do Platane/snk **embutido como elemento**, não como `<image>` (dentro de `<image>` a animação fica parada) |
-
-A rosca separa os últimos 12 meses em commits, pull requests, issues e "Other"
-(o resto até o total do calendário), como já faz hoje.
-
-## 7. Dados
-
-### `profile.json` (novo)
-
-```json
-{
-  "name": "DAVID BRIAN",
-  "boot": [
-    "Started bash on tty1 (Pop!_OS)",
-    "Mounted ~/dotfiles · bash · zsh · PowerShell",
-    "Reached target backend.target (Node.js · Express)"
-  ],
-  "role": [
-    "> BACKEND DEVELOPER // NODE.JS · EXPRESS",
-    "> REST APIs & TERMINAL AUTOMATION"
-  ],
-  "stack": {
-    "groups": [
-      { "dir": "backend", "items": ["Node.js", "Express", "REST APIs"] },
-      { "dir": "web", "items": ["JavaScript", "HTML", "CSS"] },
-      { "dir": "tooling", "items": ["Bash", "Git", "Vitest", "Pop!_OS"] }
-    ],
-    "next": ["SQL", "TypeScript"]
-  }
-}
+```bash
+node -e "import('./scripts/pixel/kit.mjs').then((k) => console.log(k.snkColorParams()))"
 ```
 
-O gerador valida e para com mensagem clara quando:
+O teste de contraste (`kit.test.mjs`) exige texto ≥ 7:1, `muted` e `accent`
+≥ 4.5:1 sobre o fundo do painel em todos os temas.
 
-- `name` tem caractere fora da fonte em pixels;
-- `boot` tem mais de 3 linhas (a 4ª cairia em cima do nome) ou `role` tem mais de 2
-  (a 3ª sairia da tela);
-- uma linha de `boot` passa de 69 caracteres;
-- uma linha de `role` passa de 54 caracteres;
-- um item de `stack` passa de 15 caracteres.
+## 5. Legibilidade
 
-### `showcase.json` (já existe, sem mudança de formato)
+- Painel: `viewBox` 840 de largura mostrado a 100%. No celular de 390 px a
+  escala é ~0,46.
+- Texto de leitura: fonte do sistema, **22 px** (≈ 10,2 px a 390). Nada
+  importante menor que isso.
+- Títulos e rótulos: fonte pixel 5×7 desenhada em `<rect>` (sem fonte
+  externa). Rótulos usam `p = 2.5` (17,5 px de altura); só detalhes
+  decorativos (`TOTAL`, `NEXT`) usam `p = 2`.
+- Texto quebra pela largura medida (tabela de larguras da Arial + 7% de folga).
+  Endereços longos quebram depois de `/`; rótulos estreitos ganham `…`.
+- Campos em fonte pixel só aceitam os caracteres que a fonte tem; o validador
+  diz qual caractere falta.
 
-`repo`, `site`, `preview` (JPEG 2:1 em `assets/showcase/`), `description`,
-`status`. `repo` pode ser `nome` (repositório seu) ou `dono/nome` (projeto de
-outra pessoa em que você contribuiu). Quando o nome em pixels encostaria no
-`[ STATUS ]`, o status desce para a linha de baixo e a descrição desce junto;
-o gerador só para com erro se o nome for mais largo que o card (mais de 25
-caracteres).
+## 6. Animação
 
-### API do GitHub (no workflow)
+- Só CSS dentro do SVG; só `transform` e `opacity` (nada de `filter` em loop).
+  O teste `sections.test.mjs` confere cada `@keyframes`.
+- `shape-rendering="crispEdges"` em tudo: sem borrão nem tremido.
+- Curvas suaves (`ease-in-out` / `cubic-bezier`).
+- Entradas (deslizar + aparecer) tocam **uma vez**, em sequência, com
+  `fill-mode: both`: o estado final é o estado de repouso.
+- `prefers-reduced-motion: reduce` → `animation: none` em tudo: o painel
+  aparece pronto e parado (o primeiro cargo inteiro, o caminho no "now", a
+  barra de XP cheia).
+- Hero: avatar flutua; pisca rápido a cada ~4,6 s; cargo digita, pausa,
+  apaga, digita o próximo (cursor piscando suave); brilhos de pixel aparecem
+  e somem perto do avatar.
+- Stack: faixa desliza contínua e devagar (26 px/s).
+- About: monitor com código digitando e rolando, vapor do café, luzes do PC,
+  planta balançando de leve.
+- Education: o mini avatar anda de marco em marco, cada marco acende na
+  chegada, a barra de XP enche até a fase atual (ADS).
 
-- Linguagens: top 6 por bytes nos repositórios públicos próprios.
-- Contribuições: `totalCommitContributions`, `totalPullRequestContributions`,
-  `totalIssueContributions` e o total do calendário.
-- Para cada site do `showcase.json`: nome canônico, URL e até 3 linguagens.
+Para conferir o estado final no Chromium: `emulateMedia({ reducedMotion })`
+**não** chega dentro de um SVG em `<img>`; use a flag de lançamento
+`--force-prefers-reduced-motion`.
 
-## 8. Arquivos
+## 7. Avatar
 
-```text
-profile.json
-showcase.json
-assets/showcase/*.jpg
-scripts/
-  generate-cards.mjs   orquestra: lê os dados, chama os desenhos, grava dist/ e o README
-  github.mjs           consultas GraphQL
-  readme.mjs           monta o bloco showcase e troca o conteúdo entre os marcadores
-  crt/kit.mjs          paleta, fonte em pixels, mono, moldura CRT, linha do tempo
-  crt/banner.mjs       banner e divisor
-  crt/cards.mjs        stack, linguagens, rosca, sites, teclas, moldura da cobrinha
-  crt/icons.mjs        logos das etiquetas da stack (Simple Icons, CC0) + ícones de REST APIs e SQL
-  test/*.test.mjs      testes com node:test
-```
+`assets/avatar.json` guarda a paleta (19 cores, chave de 1 caractere) e as
+linhas de cada sprite (`.` = transparente):
 
-Saem: `projects.json` e, do gerador atual, os cards de projeto, a faixa de
-números, os cards azuis claro/escuro e os botões antigos.
+- `portrait` 60×60: o retrato do hero (cabelo cacheado, contorno limpo, fundo
+  transparente).
+- `blink` 23×8 em (19, 29): só os olhos fechados, sobreposto ao retrato.
+- `mini` 20×29: `idle`, `stepL`, `stepR` para o caminho de fases.
 
-## 9. Workflow (`.github/workflows/snake.yml`)
+O desenho junta vizinhos da mesma cor em retângulos (`mergeRects`), o que deixa
+o retrato leve. Para editar, troque caracteres nas linhas; os testes conferem
+grade, paleta (16–24 cores, todas usadas) e o tamanho dos quadros.
 
-Gatilhos: push na `main`, a cada 12 h e manual (os mesmos de hoje).
+## 8. Conteúdo (`profile.json`)
 
-1. `actions/checkout`
-2. `node --test scripts/test/`: falhou, para antes de publicar.
-3. Platane/snk gera `dist/snake-raw.svg` com
-   `color_snake=#8cffa8&color_dots=#0a1f12,#0e4429,#006d32,#26a641,#39d353`.
-4. `node scripts/generate-cards.mjs`: grava todos os SVGs em `dist/`, embute a
-   cobrinha na moldura (`dist/snake.svg`), apaga `dist/snake-raw.svg` e
-   reescreve o bloco showcase do README.
-5. Validação: todo `dist/*.svg` precisa ser XML bem formado
-   (`python3` + `xml.etree`).
-6. Publica `dist/` na branch `output` (autor e committer `briandevbr`). A
-   branch é recriada a cada run, então arquivos antigos somem sozinhos.
-7. Commita o README se o bloco mudou (autor `briandevbr`).
+| Campo | Limite | Observação |
+|---|---|---|
+| `hero.label` | 26 | fonte pixel |
+| `hero.greeting` | 13 | fonte pixel; `**palavra**` sai na cor de destaque |
+| `hero.roles` | 1–6 itens, 22 cada | fonte pixel; digitados em ciclo |
+| `hero.tagline` | 110 | |
+| `links.linkedin` / `links.email` | https / e-mail | |
+| `links.cv` | `.pdf` | o botão só aparece se o arquivo existir no repo |
+| `about.lead` / `about.intro` | 160 / 300 | `**negrito**` permitido |
+| `about.processes` | 1–3; rótulo 12, texto 280 | |
+| `about.mission` | 200 | card "Current mission" |
+| `about.studying` | 1–4 itens, 90 cada | card "Now studying" |
+| `education` | 1–4 entradas | `start`/`end` como `YYYY` ou `YYYY-MM`; uma só `current` |
+| `education[].current` | | pede `now` (12) e aceita `goal` (14) e `endEstimated` |
+| caminho de fases | até 5 marcos | um por entrada + "now" + fim previsto |
+| `certificates` | 0–6; nome 60, emissor 30, `date` | seção só aparece com pelo menos um |
+| `contact.text` | 90 | |
+| itens da `stack` | 15 | fonte pixel |
 
-**Falhas:** se a API cair, um print sumir, um limite do `profile.json` for
-estourado ou a cobrinha falhar, o workflow fica vermelho e a `output` continua
-com a última versão boa. O perfil nunca aparece quebrado, só deixa de
-atualizar até a correção.
+Erro de validação para a execução antes de qualquer chamada à API, com campo,
+limite e valor: `profile.json: hero.greeting is too long (17 > 13 characters): …`.
+
+Números do About (todos da API): repositórios públicos, contribuições nos
+últimos 12 meses e sites no ar (`showcase.json`).
+
+## 9. Workflow
+
+`.github/workflows/snake.yml`, a cada 12 h, no push para `main` e manual:
+
+1. `node --test scripts/test/*.test.mjs`
+2. `mkdir -p dist` (antes do container do snk, que roda como root)
+3. Platane/snk → `dist/snake-raw.svg` nas cores do tema
+4. `node scripts/generate-cards.mjs` → painéis em `dist/` + README
+5. Validação de XML de todos os SVGs
+6. Publica `dist/` na branch `output` (autor e committer `briandevbr`)
+7. Commita o README como `briandevbr` se algum bloco mudou
+
+Limites de tamanho por SVG (o celular carrega todos): 120 KB por painel,
+180 KB por card de projeto (o print vai embutido), 400 KB para a cobrinha.
 
 ## 10. Testes
 
-`scripts/test/`, com `node:test` (sem dependência):
+`node --test scripts/test/*.test.mjs` (só Node, sem dependências):
 
-- **Kit:** a fonte cobre todos os caracteres usados nos dados; `textLength`
-  igual a caracteres × 0,6 × tamanho; todo SVG gerado tem a regra de
-  movimento reduzido, `<title>` e `role="img"`.
-- **Contas:** a soma das fatias da rosca é igual ao total; "Other" nunca é
-  negativo; a maior linguagem ocupa os 20 blocos e as outras são proporcionais;
-  a quebra de linha respeita 52 caracteres e 3 linhas.
-- **Validação dos dados:** cada limite da seção 7 gera erro com mensagem clara.
-- **Cobrinha:** com um SVG de exemplo no formato do Platane/snk, a moldura
-  contém um `<svg>` interno (e nenhum `<image>`) com o `viewBox` original.
-- **README:** substituir o bloco duas vezes dá o mesmo resultado (o bot não
-  commita à toa); marcador ausente gera erro.
+- `avatar` — grade 60×60, paleta 16–24 cores, quadro de piscar, mini, cobertura exata dos retângulos
+- `kit` — temas completos, contraste, glifos, quebra de linha, legibilidade a 390, `svgDoc`
+- `profile` — limites e mensagens de erro do `profile.json`
+- `sections` — largura/moldura, `role="img"` + `<title>`, só transform/opacity, hero, About com o texto inteiro, caminho, projetos, stats, cobrinha
+- `readme` — nav sem espaço, âncoras, botões, CV condicional, certificados, marcadores
+- `generate` — arquivos gerados, README idempotente, números da API, erros claros, limite de tamanho
+- `github` — idiomas, contribuições, `aboutStats`, consulta de repositórios públicos
+- `workflow` — cores da cobrinha = tema ativo, ordem dos passos, commits como `briandevbr`
+- `preview` — prévia sem token, imagens existem, tema restaurado
 
-Antes de qualquer push, também roda localmente: o gerador completo com a API
-simulada, a validação dos SVGs e prints do README renderizado em desktop
-(1280 px) e celular (390 px), nos temas claro e escuro, sem rolagem lateral e
-sem imagem quebrada.
+## 11. Prévia local
 
-## 11. Fora do escopo
+```bash
+node scripts/preview.mjs
+```
 
-- Versão clara das telas (decisão: CRT escuro nos dois temas).
-- GIF ou PNG do banner.
-- README em português.
-- Serviços externos de imagem (skillicons, shields, streak). Os logos da stack vêm da Simple Icons
-  (CC0) e ficam copiados em `scripts/crt/icons.mjs`; um item sem logo lá ganha a etiqueta só com o nome.
-
-## 12. Como editar
-
-| Quero mudar… | Onde |
-|---|---|
-| Frases do banner, linhas de boot | `profile.json` → `boot`, `role` |
-| Stack | `profile.json` → `stack.groups` (pastas e itens), `stack.next` |
-| Sites no ar | `showcase.json` + print 2:1 em `assets/showcase/` |
-| About, títulos, links de contato | `README.md` (fora do bloco showcase) |
-| Cores ou intensidade dos efeitos | `scripts/crt/kit.mjs` |
-
-Depois do push na `main`, o workflow regenera tudo em menos de um minuto.
+Gera `_preview/` (ignorada pelo git) com o perfil inteiro em cada paleta,
+desenhado pelo gerador real com dados de exemplo, numa página que imita o
+GitHub: botões de paleta, tema claro/escuro e larguras 1280/390.

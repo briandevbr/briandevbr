@@ -1,14 +1,40 @@
 {
   "name": "DAVID BRIAN",
-  "boot": [
-    "Started bash on tty1 (Pop!_OS)",
-    "Mounted ~/dotfiles · bash · zsh · PowerShell",
-    "Reached target backend.target (Node.js · Express)"
+  "hero": {
+    "label": "DAVID BRIAN · OLINDA, PE",
+    "greeting": "HI, I'M **DAVID**",
+    "roles": ["BACKEND DEVELOPER", "NODE.JS & EXPRESS", "TERMINAL AUTOMATION", "FULL-STACK IN TRAINING"],
+    "tagline": "Node.js, Express and the terminal — one small tested module at a time."
+  },
+  "links": {
+    "linkedin": "https://www.linkedin.com/in/david-brian-95b977425/",
+    "email": "mr.brian154@gmail.com",
+    "cv": "assets/cv.pdf"
+  },
+  "about": {
+    "lead": "**Backend developer in training** — Node.js, Express and the terminal, one small tested module at a time.",
+    "intro": "I'm David, an 18-year-old Systems Analysis & Development student in my 2nd term at **Uninassau**, in Olinda, Pernambuco. Three processes are always running here:",
+    "processes": [
+      { "label": "BACKEND", "text": "Going from JavaScript fundamentals to **Node.js and Express** through the **freeCodeCamp Full Stack** curriculum, and covering what I write with **unit tests** (Vitest)." },
+      { "label": "TERMINAL", "text": "Automating my own setup: **dotfiles** is a modular terminal for beginners that runs bash, zsh and PowerShell on Linux, macOS and Windows. Daily driver: Pop!_OS." },
+      { "label": "TEAMWORK", "text": "Shipping with classmates: college projects live on the web and a full restructure of the team game **Editorial da Mentira** — small commits, clear messages, one branch per feature." }
+    ],
+    "mission": "become a solid backend developer, then grow into fullstack, with my English leveling up at PROLINFO (UPE) along the way.",
+    "studying": [
+      "**Node.js & Express** through the freeCodeCamp Full Stack curriculum",
+      "**Unit tests** with Vitest",
+      "**English** at PROLINFO (UPE)"
+    ]
+  },
+  "education": [
+    { "title": "Systems Analysis & Development", "short": "ADS", "school": "Uninassau", "start": "2026-02", "end": "2028", "endEstimated": true, "status": "3rd term · in progress", "current": true, "now": "3rd term", "goal": "Graduation" },
+    { "title": "Full Stack curriculum", "short": "freeCodeCamp", "school": "freeCodeCamp", "start": "2026-03", "status": "In progress" },
+    { "title": "English", "short": "English", "school": "PROLINFO (UPE)", "start": "2026-08", "status": "Level 1 done · Level 2 in progress" }
   ],
-  "role": [
-    "> BACKEND DEVELOPER // NODE.JS · EXPRESS",
-    "> REST APIs & TERMINAL AUTOMATION"
-  ],
+  "certificates": [],
+  "contact": {
+    "text": "Find me on LinkedIn or send me an email."
+  },
   "stack": {
     "groups": [
       { "dir": "backend", "items": ["Node.js", "Express", "REST APIs"] },
