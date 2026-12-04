@@ -12,7 +12,7 @@
 
 <a id="about"></a>
 
-<p align="center"><img src="https://raw.githubusercontent.com/briandevbr/briandevbr/output/about.svg" width="100%" alt="About me. Backend developer in training — Node.js, Express and the terminal, one small tested module at a time. I&#39;m David, an 18-year-old Systems Analysis &#38; Development student in my 2nd term at Uninassau, in Olinda, Pernambuco. Three processes are always running here: [ BACKEND ] Going from JavaScript fundamentals to Node.js and Express through the freeCodeCamp Full Stack curriculum, and covering what I write with unit tests (Vitest). [ TERMINAL ] Automating my own setup: dotfiles is a modular terminal for beginners that runs bash, zsh and PowerShell on Linux, macOS and Windows. Daily driver: Pop!_OS. [ TEAMWORK ] Shipping with classmates: college projects live on the web and a full restructure of the team game Editorial da Mentira — small commits, clear messages, one branch per feature. Current mission: become a solid backend developer, then grow into fullstack, with my English leveling up at PROLINFO (UPE) along the way. Now studying: Node.js &#38; Express through the freeCodeCamp Full Stack curriculum; Unit tests with Vitest; English at PROLINFO (UPE). 6 public repos, 184 contributions in 12 months, 3 live sites." /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/briandevbr/briandevbr/output/about.svg" width="100%" alt="About me. Backend developer in training — Node.js, Express and the terminal, one small tested module at a time. I&#39;m David, an 18-year-old Systems Analysis &#38; Development student in my 2nd term at Uninassau, in Olinda, Pernambuco. Three processes are always running here: [ BACKEND ] Going from JavaScript fundamentals to Node.js and Express through the freeCodeCamp Full Stack curriculum, and covering what I write with unit tests (Vitest). [ TERMINAL ] Automating my own setup: dotfiles is a modular terminal for beginners that runs bash, zsh and PowerShell on Linux, macOS and Windows. Daily driver: Pop!_OS. [ TEAMWORK ] Shipping with classmates: college projects live on the web and a full restructure of the team game Editorial da Mentira — small commits, clear messages, one branch per feature. Current mission: become a solid backend developer, then grow into fullstack, with my English leveling up at PROLINFO (UPE) along the way. Now studying: Node.js &#38; Express through the freeCodeCamp Full Stack curriculum; Unit tests with Vitest; English at PROLINFO (UPE). 6 public repos, 185 contributions in 12 months, 3 live sites." /></p>
 
 <a id="education"></a>
 
@@ -37,7 +37,7 @@
 <!-- footer:start -->
 <a id="stats"></a>
 
-<p align="center"><img src="https://raw.githubusercontent.com/briandevbr/briandevbr/output/stats.svg" width="100%" alt="Stats. Languages: JavaScript 33.6%, HTML 26.9%, TypeScript 23.3%, CSS 16.2%. Contributions in the last 12 months: 184 in total — Commits 176 (95.7%), Pull requests 2 (1.1%), Issues 0 (0.0%), Other 6 (3.3%)." /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/briandevbr/briandevbr/output/stats.svg" width="100%" alt="Stats. Languages: JavaScript 33.6%, HTML 26.9%, TypeScript 23.3%, CSS 16.2%. Contributions in the last 12 months: 185 in total — Commits 177 (95.7%), Pull requests 2 (1.1%), Issues 0 (0.0%), Other 6 (3.2%)." /></p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/briandevbr/briandevbr/output/snake.svg" width="100%" alt="Snake eating my GitHub contribution graph" /></p>
 
