@@ -4,6 +4,8 @@
 import { readFileSync } from 'node:fs';
 
 export const AVATAR = JSON.parse(readFileSync(new URL('../../assets/avatar.json', import.meta.url), 'utf8'));
+// Sarah, the dog who walks the Education path.
+export const SARAH = JSON.parse(readFileSync(new URL('../../assets/sarah.json', import.meta.url), 'utf8'));
 
 // Rows of palette keys ('.' is transparent) → rectangles grouped by color.
 export function mergeRects(rows) {

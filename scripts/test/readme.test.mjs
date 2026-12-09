@@ -42,11 +42,16 @@ test('certificates show only when profile.json lists some', () => {
   assert.ok(renderProfileBlock({ ...PROFILE, certificates: [{ name: 'x', issuer: 'y', date: '2026' }] }, ASSETS, {}).includes('certificates.svg'));
 });
 
-test('each live site gets its card and its two buttons', () => {
-  const block = renderShowcaseSection([organizeMe], ASSETS, { 'showcase-briandevbr-OrganizeMe.svg': 'OrganizeMe card' });
-  assert.ok(block.includes(`<a href="https://briandevbr.github.io/OrganizeMe/"><img src="${ASSETS}/showcase-briandevbr-OrganizeMe.svg" width="100%" alt="OrganizeMe card" /></a>`));
-  assert.ok(block.includes(`<a href="https://briandevbr.github.io/OrganizeMe/"><img src="${ASSETS}/button-site.svg" width="32%" alt="Open the OrganizeMe live site" /></a>`));
-  assert.ok(block.includes(`<a href="https://github.com/briandevbr/OrganizeMe"><img src="${ASSETS}/button-repo.svg" width="32%" alt="OrganizeMe source code on GitHub" /></a>`));
+test('live sites sit two per row, each card with its two buttons below, nothing to wrap on', () => {
+  const fatos = { slug: 'briandevbr-fatosOnline', name: 'fatosOnline', url: 'https://github.com/briandevbr/fatosOnline', site: 'https://briandevbr.github.io/fatosOnline/' };
+  const ecotech = { slug: 'briandevbr-Ecotech', name: 'Ecotech', url: 'https://github.com/briandevbr/Ecotech', site: 'https://briandevbr.github.io/Ecotech/' };
+  const block = renderShowcaseSection([organizeMe, fatos, ecotech], ASSETS, { 'showcase-briandevbr-OrganizeMe.svg': 'OrganizeMe card' });
+  const rows = block.split('\n\n').filter((r) => r.includes('showcase-'));
+  assert.equal(rows.length, 2);
+  const card = (p, alt = '') => `<a href="${p.site}"><img src="${ASSETS}/showcase-${p.slug}.svg" width="50%" alt="${alt}" /></a>`;
+  const actions = (p) => `<a href="${p.site}"><img src="${ASSETS}/button-site.svg" width="25%" alt="Open the ${p.name} live site" /></a><a href="${p.url}"><img src="${ASSETS}/button-repo.svg" width="25%" alt="${p.name} source code on GitHub" /></a>`;
+  assert.equal(rows[0], `<p align="center">${card(organizeMe, 'OrganizeMe card')}${card(fatos)}<br>${actions(organizeMe)}${actions(fatos)}</p>`);
+  assert.equal(rows[1], `<p align="center">${card(ecotech)}<br>${actions(ecotech)}</p>`);
 });
 
 test('replacing a block twice gives the same README', () => {

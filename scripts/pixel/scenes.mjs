@@ -1,7 +1,7 @@
 // The two animated pixel scenes: the developer setup (About) and the level
-// path the mini avatar walks (Education). Both loop gently, move only with
+// path Sarah walks (Education). Both loop gently, move only with
 // transform and opacity, and rest on a finished frame under reduced motion.
-import { AVATAR, spriteSvg } from './sprite.mjs';
+import { SARAH, spriteSvg } from './sprite.mjs';
 import { C, PROPS, pixelText, pixelWidth, star, text } from './kit.mjs';
 
 const n = (v) => +(+v).toFixed(2);
@@ -140,9 +140,9 @@ export function setupScene({ x, y, s, uid = 'su' }) {
 }
 
 // ── Level path ──────────────────────────────────────────────────────────────
-// Milestones on a path. The mini avatar walks from the first to the "now"
-// stop, each milestone lights up when he reaches it and the XP bar fills with
-// him; the last stop (the expected end) stays locked.
+// Milestones on a path. Sarah (the dog) walks from the first to the "now"
+// stop, each milestone lights up when she reaches it and the XP bar fills with
+// her; the last stop (the expected end) stays locked.
 export const PATH = { height: 268 };
 
 // A hill skyline with a small colonial church, a nod to Olinda.
@@ -159,7 +159,7 @@ function backdrop(x, y, width, groundY) {
 
 export function pathScene({ x, y, width, stops, hud = '', uid = 'pa' }) {
   const css = [];
-  const s = 3; // mini avatar scale
+  const s = 3; // Sarah's scale
   const groundY = y + 176;
   const first = x + 70;
   const last = x + width - 70;
@@ -210,7 +210,7 @@ ${Array.from({ length: Math.floor(width / 24) }, (_, i) => `<rect x="${x + 6 + i
     return `${stone}${lit}${lock}${date.svg}${name}`;
   }).join('\n');
 
-  // XP bar under the path: fills from the first stop to "now" as he walks.
+  // XP bar under the path: fills from the first stop to "now" as she walks.
   const barY = groundY + 58;
   const barX = pos[0];
   const barW = pos[pos.length - 1] - pos[0];
@@ -228,9 +228,9 @@ ${Array.from({ length: Math.floor(width / 24) }, (_, i) => `<rect x="${x + 6 + i
 ${Array.from({ length: segs }, (_, i) => `<rect x="${barX + 11 + i * 12}" y="${barY}" width="1" height="12" fill="${C.bg3}" fill-opacity=".7"/>`).join('')}`;
 
   // The walker: idle frame at rest, the two steps alternating while moving.
-  const F = AVATAR.mini.frames;
-  const mw = AVATAR.mini.width * s;
-  const mh = AVATAR.mini.height * s;
+  const F = SARAH.frames;
+  const mw = SARAH.width * s;
+  const mh = SARAH.height * s;
   const restX = pos[walkTo];
   let move = `0%{transform:translateX(${n(pos[0] - restX)}px)}`;
   for (let i = 1; i <= walkTo; i++) {
@@ -260,9 +260,9 @@ ${Array.from({ length: segs }, (_, i) => `<rect x="${barX + 11 + i * 12}" y="${b
     return `${k}100%{opacity:1}`;
   })();
   css.push(`@keyframes ${uid}fi{${idleKeys}}`);
-  const sprite = (rows) => spriteSvg(rows, AVATAR.palette);
+  const sprite = (rows) => spriteSvg(rows, SARAH.palette);
   const walker = `<g transform="translate(${n(restX - mw / 2)} ${n(groundY - mh + 6)})"><g style="animation:${uid}mv ${n(total)}s linear infinite"><g style="animation:${uid}fd ${n(total)}s linear infinite">
-<rect x="${mw / 2 - 24}" y="${mh - 8}" width="48" height="6" fill="#000" fill-opacity=".3"/>
+<rect x="${n(mw * 0.15)}" y="${mh - 8}" width="${n(mw * 0.7)}" height="6" fill="#000" fill-opacity=".3"/>
 <g transform="scale(${s})"><g style="animation:${uid}fi ${n(total)}s linear infinite">${sprite(F.idle)}</g><g style="opacity:0;animation:${uid}fl ${n(total)}s linear infinite">${sprite(F.stepL)}</g><g style="opacity:0;animation:${uid}fr ${n(total)}s linear infinite">${sprite(F.stepR)}</g></g>
 </g></g></g>`;
 

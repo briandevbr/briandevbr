@@ -7,7 +7,7 @@ const n = (v) => +(+v).toFixed(2);
 const pct = (v) => `${+v.toFixed(3)}%`;
 
 // ── Hero ────────────────────────────────────────────────────────────────────
-export const HERO = { height: 452, textWidth: 400, rolePixel: 2.75, greetingPixel: 5 };
+export const HERO = { height: 330, textWidth: 400, rolePixel: 2.75, greetingPixel: 5 };
 // Typing rhythm of the role line.
 const TYPE = 0.075; // s per character typed
 const ERASE = 0.035; // s per character erased
@@ -51,7 +51,7 @@ function roleLine(roles, x, y, p) {
 // outside a dotted pixel ring that turns with them. Each symbol counter-turns
 // at the same speed, so it stays upright all the way round. Center and radius
 // are in panel pixels.
-export const ORBIT = { cx: 640, cy: 236, r: 140, ring: 122, period: 36 };
+export const ORBIT = { cx: 640, cy: 184, r: 140, ring: 122, period: 36 };
 const DB = ['.xxxxxxx.', 'x.......x', 'xxxxxxxxx', 'x.......x', 'xxxxxxxxx', 'x.......x', '.xxxxxxx.'];
 export const ORBIT_SYMBOLS = [
   { text: '</>' }, { text: 'JS' }, { text: '{}' }, { text: 'HTML', p: 2.5 }, { text: '=>' },
@@ -108,8 +108,8 @@ export function renderOrbit({ cx, cy, r, ring, period } = ORBIT) {
 // Sparkles around the orbit: stars that fade and grow in turn (offsets from its center).
 const SPARKLES = [
   { dx: -122, dy: -148, p: 4, delay: 0 }, { dx: 150, dy: -122, p: 5, delay: 1.1 },
-  { dx: 162, dy: 96, p: 3, delay: 2.0 }, { dx: -140, dy: 150, p: 3, delay: 0.6 },
-  { dx: 40, dy: -200, p: 3, delay: 1.6 }, { dx: 120, dy: 178, p: 2.5, delay: 2.6 },
+  { dx: 162, dy: 96, p: 3, delay: 2.0 }, { dx: -150, dy: 104, p: 3, delay: 0.6 },
+  { dx: 76, dy: -160, p: 3, delay: 1.6 },
 ];
 
 export function renderHero({ hero }) {
@@ -119,29 +119,29 @@ export function renderHero({ hero }) {
   const css = [];
 
   // Left: label, greeting (the **word** in accent, case kept), typed role, tagline.
-  const label = pixelText(hero.label, x + 22, 120, 2.5, C.accent);
+  // The text block is centered on the panel's height.
+  const top = (inner.top + inner.bottom) / 2 - 115;
+  const label = pixelText(hero.label, x + 22, top, 2.5, C.accent);
   const gp = HERO.greetingPixel;
   const [, before, name] = hero.greeting.match(/^(.*?)\*\*(.+)\*\*$/) ?? [null, hero.greeting, ''];
-  const g1 = pixelText(before, x, 152, gp, C.text, { shadow: C.accentLo, keepCase: true });
+  const g1 = pixelText(before, x, top + 32, gp, C.text, { shadow: C.accentLo, keepCase: true });
   // The name starts on the next character cell (one space after "Hi, I'm").
   const nameX = x + (before.length + (before && !before.endsWith(' ') ? 1 : 0)) * 6 * gp;
-  const g2 = name ? pixelText(name, nameX, 152, gp, C.accent, { shadow: C.accentLo, keepCase: true }) : { svg: '' };
+  const g2 = name ? pixelText(name, nameX, top + 32, gp, C.accent, { shadow: C.accentLo, keepCase: true }) : { svg: '' };
   const rp = HERO.rolePixel;
-  const prompt = pixelText('>', x, 222, rp, C.muted);
-  const roles = roleLine(hero.roles, x + 2 * 6 * rp, 222, rp);
+  const prompt = pixelText('>', x, top + 102, rp, C.muted);
+  const roles = roleLine(hero.roles, x + 2 * 6 * rp, top + 102, rp);
   css.push(...roles.css);
-  const tagline = paragraph(hero.tagline, { x, y: 264, size: 22, width: HERO.textWidth, fill: C.muted, boldFill: C.text });
+  const tagline = paragraph(hero.tagline, { x, y: top + 144, size: 22, width: HERO.textWidth, fill: C.muted, boldFill: C.text });
 
   // Right: the orbit of code symbols with a glow, and the avatar in front of
-  // it, one square per pixel. The shirt continues past the panel's inner
-  // bottom edge, so the bust never shows its cut, even while floating.
+  // it, one square per pixel. The panel's inner bottom edge cuts the bust a
+  // little above the sprite's last row, so the cut never shows while floating.
   const s = 4; // screen pixels per avatar pixel
   const { cx, cy } = ORBIT;
   const ax = cx - 30.5 * s; // the face's axis (column 30) on the orbit's center
   const ay = cy - 26 * s;
-  const rows = AVATAR.portrait.rows;
-  const extra = Math.ceil((inner.bottom + 12 - (ay + rows.length * s)) / s);
-  const portrait = pixelSvg([...rows, ...Array(Math.max(extra, 0)).fill(rows[rows.length - 1])], AVATAR.palette);
+  const portrait = pixelSvg(AVATAR.portrait.rows, AVATAR.palette);
   const blink = `<g transform="translate(${AVATAR.blink.x} ${AVATAR.blink.y})">${pixelSvg(AVATAR.blink.rows, AVATAR.palette)}</g>`;
   const orbit = renderOrbit();
   css.push(...orbit.css);
@@ -152,7 +152,7 @@ export function renderHero({ hero }) {
 
   const defs = `<clipPath id="hc"><rect x="${3 * U}" y="${3 * U}" width="${W - SHADOW - 6 * U}" height="${inner.bottom - 3 * U}"/></clipPath>
 <radialGradient id="glow"><stop offset="0" stop-color="${C.accent}" stop-opacity=".55"/><stop offset=".55" stop-color="${C.accent}" stop-opacity=".16"/><stop offset="1" stop-color="${C.accent}" stop-opacity="0"/></radialGradient>
-<clipPath id="rl"><rect x="${x}" y="200" width="${HERO.textWidth + 10}" height="60"/></clipPath>
+<clipPath id="rl"><rect x="${x}" y="${n(top + 80)}" width="${HERO.textWidth + 10}" height="60"/></clipPath>
 ${orbit.defs}
 <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="7" y="7" width="2" height="2" fill="${C.muted}" fill-opacity=".09"/></pattern>`;
 
@@ -163,7 +163,7 @@ ${orbit.svg}
 <g transform="translate(${n(ax)} ${n(ay)})"><g style="animation:float 5s ease-in-out infinite"><g transform="scale(${s})">${portrait}<g style="opacity:0;animation:eyes 4.6s linear 1.2s infinite">${blink}</g></g></g></g>
 </g>
 ${sparkles}
-<g ${enter(0.1)}>${star(x + 6, 128.75, 3, C.accent)}${label.svg}</g>
+<g ${enter(0.1)}>${star(x + 6, top + 8.75, 3, C.accent)}${label.svg}</g>
 <g ${enter(0.25)}>${g1.svg}${g2.svg}</g>
 <g ${enter(0.45)}>${prompt.svg}<g clip-path="url(#rl)">${roles.svg}</g></g>
 <g ${enter(0.6)}>${tagline.svg}</g>`;
@@ -205,10 +205,14 @@ export const BUTTONS = {
   linkedin: { label: 'LINKEDIN', primary: true, alt: 'LinkedIn' },
   email: { label: 'EMAIL', primary: false, alt: 'Email' },
   cv: { label: 'DOWNLOAD CV', primary: false, alt: 'Download CV (PDF)' },
-  site: { label: 'LIVE SITE', primary: true, alt: 'Live site' },
-  repo: { label: 'SOURCE', primary: false, alt: 'Source code' },
+  site: { label: 'LIVE SITE', primary: true, alt: 'Live site', link: true },
+  repo: { label: 'SOURCE', primary: false, alt: 'Source code', link: true },
 };
 export const BUTTON_SIZE = { width: 300, height: 76 };
+// LIVE SITE and SOURCE sit four to a row under the gallery cards (25% each):
+// a flat face with an outline, the label and an arrow that says "opens a page".
+export const LINK_BUTTON_SIZE = { width: 210, height: 72 };
+const ARROW_ART = ['..xxxxx', '....xxx', '...x.xx', '..x...x', '.x.....', 'x......', '.......'];
 
 function iconSvg(art, x, y, p, fill) {
   const rects = [];
@@ -216,9 +220,31 @@ function iconSvg(art, x, y, p, fill) {
   return `<g transform="translate(${n(x)} ${n(y)}) scale(${p})" fill="${fill}">${rects.join('')}</g>`;
 }
 
+function renderLinkButton(b) {
+  const { width: w, height: h } = LINK_BUTTON_SIZE;
+  const fw = w - 8;
+  const fh = h - 8;
+  const p = 2.75;
+  const ip = 2.5;
+  const gap = 9;
+  const content = pixelWidth(b.label, p) + gap + 7 * ip;
+  const left = 4 + (fw - content) / 2;
+  const cy = 4 + fh / 2;
+  const fg = b.primary ? C.bg3 : C.text;
+  return svgDoc({
+    width: w, height: h, label: b.alt,
+    body: `<path d="${notched(4, 4, fw, fh, 2)}" fill="${C.line}"/>
+<path d="${notched(4 + U, 4 + U, fw - 2 * U, fh - 2 * U, 1)}" fill="${b.primary ? C.accent : C.accentLo}"/>
+<path d="${notched(4 + 2 * U, 4 + 2 * U, fw - 4 * U, fh - 4 * U, 1)}" fill="${b.primary ? C.accent : C.bg2}"/>
+${pixelText(b.label, left, cy - 3.5 * p, p, fg).svg}
+${iconSvg(ARROW_ART, left + pixelWidth(b.label, p) + gap, cy - 3.5 * ip, ip, b.primary ? fg : C.accentHi)}`,
+  });
+}
+
 export function renderButton(kind) {
   const b = BUTTONS[kind];
   if (!b) throw new Error(`Unknown button: ${kind}`);
+  if (b.link) return renderLinkButton(b);
   const { width: w, height: h } = BUTTON_SIZE;
   const fw = w - 8;
   const fh = h - 8;

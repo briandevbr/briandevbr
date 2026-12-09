@@ -31,11 +31,11 @@ O README tem três blocos gerados, entre marcadores. O resto do arquivo é livre
   [ LINKEDIN ] [ EMAIL ] [ DOWNLOAD CV ]                    botões; o de CV só com o PDF no repo
   [ stack ]           faixa com logos deslizando devagar
   #about      [ about ]       texto, cena do setup, 3 números reais, processos, missão, estudando
-  #education  [ education ]   caminho de fases com o mini avatar + cards
+  #education  [ education ]   caminho de fases com a Sarah + cards
   #certificates [ certificates ]  só se profile.json tiver certificados
 <!-- profile:end -->
 <!-- showcase:start -->
-  #projects   [ LIVE PROJECTS ] + um card por site, com [ LIVE SITE ] [ SOURCE ]
+  #projects   [ LIVE PROJECTS ] + galeria, 2 sites por linha, cada um com [ LIVE SITE ↗ ] [ SOURCE ↗ ]
 <!-- showcase:end -->
 <!-- footer:start -->
   #stats      [ stats ]       linguagens + rosca de contribuições
@@ -52,8 +52,12 @@ Regras do README:
   funciona assim mesmo).
 - Botões: 32% de largura (31% com três), cada um sua própria imagem dentro do
   seu próprio link. Nada parece botão sem ser.
+- Live Projects é uma galeria: dois cards por linha a 50% e, embaixo, o
+  LIVE SITE e o SOURCE de cada um a 25% (210×72, rótulo + seta), tudo sem
+  espaço entre as imagens, como a nav. O card (420 de largura) mostra print,
+  nome, linguagens e status; a descrição fica no `<title>`/`alt`.
 - Painéis: `width="100%"`. Todos têm a mesma largura (840), a mesma moldura e o
-  mesmo espaçamento interno (`PAD = 44`).
+  mesmo espaçamento interno (`PAD = 44`); só o card de projeto tem a metade.
 - `alt` de cada imagem = o `<title>` do SVG, extraído pelo gerador.
 
 ## 3. Arquivos
@@ -62,9 +66,10 @@ Regras do README:
 |---|---|
 | `profile.json` | Todo o conteúdo: hero, links, about, education, certificates, contact, stack |
 | `showcase.json` | Sites no ar (repo, site, print, descrição, status) — inalterado |
-| `assets/avatar.json` | Avatar como dados: paleta, retrato 60×60, quadro de piscar, mini 20×29 (3 quadros) |
+| `assets/avatar.json` | Avatar como dados: paleta, retrato 60×60, quadro de piscar |
+| `assets/sarah.json` | A Sarah (cachorra do Brian) como dados: paleta própria, 38×29, 3 quadros |
 | `scripts/pixel/kit.mjs` | **Cores (uma linha)**, temas, fonte pixel 5×7, texto, moldura, `svgDoc` |
-| `scripts/pixel/sprite.mjs` | Lê o avatar e desenha sprites: `<rect>` mesclados ou um quadrado 1×1 por pixel (retrato do hero) |
+| `scripts/pixel/sprite.mjs` | Lê o avatar e a Sarah e desenha sprites: `<rect>` mesclados ou um quadrado 1×1 por pixel (retrato do hero) |
 | `scripts/pixel/hero.mjs` | Hero, itens da nav, botões |
 | `scripts/pixel/scenes.mjs` | Cena do setup (About) e caminho de fases (Education) |
 | `scripts/pixel/sections.mjs` | Stack, About, Education, Certificates, projetos, Stats, Snake, Contact |
@@ -133,7 +138,7 @@ O teste de contraste (`kit.test.mjs`) exige texto ≥ 7:1, `muted` e `accent`
 - Stack: faixa desliza contínua e devagar (26 px/s).
 - About: monitor com código digitando e rolando, vapor do café, luzes do PC,
   planta balançando de leve.
-- Education: o mini avatar anda de marco em marco, cada marco acende na
+- Education: a Sarah anda de marco em marco, cada marco acende na
   chegada, a barra de XP enche até a fase atual (ADS).
 
 Para conferir o estado final no Chromium: `emulateMedia({ reducedMotion })`
@@ -142,18 +147,23 @@ Para conferir o estado final no Chromium: `emulateMedia({ reducedMotion })`
 
 ## 7. Avatar
 
-`assets/avatar.json` guarda a paleta (19 cores, chave de 1 caractere) e as
+`assets/avatar.json` guarda a paleta (17 cores, chave de 1 caractere) e as
 linhas de cada sprite (`.` = transparente):
 
 - `portrait` 60×60: o retrato do hero (cabelo cacheado, contorno limpo, fundo
   transparente), simétrico em torno da coluna 30 (olhos, boca e cabelo
   espelhados; o teste confere pixel a pixel).
 - `blink` 23×7 em (19, 29): só os olhos fechados, sobreposto ao retrato.
-- `mini` 20×29: `idle`, `stepL`, `stepR` para o caminho de fases.
 
 O desenho junta vizinhos da mesma cor em retângulos (`mergeRects`), o que deixa
 o retrato leve. Para editar, troque caracteres nas linhas; os testes conferem
 grade, paleta (16–24 cores, todas usadas) e o tamanho dos quadros.
+
+`assets/sarah.json` é a Sarah, a cachorra do Brian (husky mestiça cinza e
+branca, orelhas em pé, rabo enrolado, língua de fora), desenhada a partir de
+fotos: paleta própria (12 cores) e três quadros 38×29 virados pra direita,
+`idle`, `stepL` e `stepR` (trote: as patas em diagonal sobem juntas; só as
+pernas mudam entre quadros).
 
 ## 8. Conteúdo (`profile.json`)
 
@@ -201,7 +211,7 @@ Limites de tamanho por SVG (o celular carrega todos): 120 KB por painel,
 
 `node --test scripts/test/*.test.mjs` (só Node, sem dependências):
 
-- `avatar` — grade 60×60, paleta 16–24 cores, quadro de piscar, mini, cobertura exata dos retângulos, simetria
+- `avatar` — grade 60×60, paleta 16–24 cores, quadro de piscar, quadros da Sarah, cobertura exata dos retângulos, simetria
 - `kit` — temas completos, contraste, glifos, quebra de linha, legibilidade a 390, `svgDoc`
 - `profile` — limites e mensagens de erro do `profile.json`
 - `sections` — largura/moldura, `role="img"` + `<title>`, só transform/opacity, hero e órbita, About com o texto inteiro, caminho, projetos, stats, cobrinha

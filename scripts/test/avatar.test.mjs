@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AVATAR, mergeRects, spriteSvg } from '../pixel/sprite.mjs';
+import { AVATAR, SARAH, mergeRects, spriteSvg } from '../pixel/sprite.mjs';
 
-const { palette, portrait, blink, mini } = AVATAR;
+const { palette, portrait, blink } = AVATAR;
 const keysOf = (rows) => new Set(rows.join('').replace(/\./g, ''));
 
 test('the portrait is a 60×60 grid', () => {
@@ -19,7 +19,7 @@ test('the palette has 16 to 24 colors, all used and all hex', () => {
     assert.equal(key.length, 1, key);
     assert.match(color, /^#[0-9a-f]{6}$/i, key);
   }
-  const used = new Set([...keysOf(portrait.rows), ...keysOf(blink.rows), ...Object.values(mini.frames).flatMap((f) => [...keysOf(f)])]);
+  const used = new Set([...keysOf(portrait.rows), ...keysOf(blink.rows)]);
   assert.deepEqual([...used].filter((k) => !palette[k]), [], 'keys missing from the palette');
   assert.deepEqual(keys.filter((k) => !used.has(k)), [], 'palette colors nobody uses');
 });
@@ -38,17 +38,23 @@ test('the blink frame fits on the face and only covers the eyes', () => {
   assert.ok(blink.y > 20 && blink.y + blink.rows.length < 45);
 });
 
-test('the mini frames share one size and all have the walker', () => {
-  assert.deepEqual(Object.keys(mini.frames).sort(), ['idle', 'stepL', 'stepR']);
-  for (const [name, rows] of Object.entries(mini.frames)) {
-    assert.equal(rows.length, mini.height, name);
-    rows.forEach((row, y) => assert.equal(row.length, mini.width, `${name} row ${y}`));
+test('Sarah has three walking frames of one size, in her own palette', () => {
+  assert.deepEqual(Object.keys(SARAH.frames).sort(), ['idle', 'stepL', 'stepR']);
+  for (const [name, rows] of Object.entries(SARAH.frames)) {
+    assert.equal(rows.length, SARAH.height, name);
+    rows.forEach((row, y) => assert.equal(row.length, SARAH.width, `${name} row ${y}`));
   }
-  assert.notDeepEqual(mini.frames.stepL, mini.frames.stepR);
+  assert.notDeepEqual(SARAH.frames.stepL, SARAH.frames.stepR);
+  const used = new Set(Object.values(SARAH.frames).flatMap((f) => [...keysOf(f)]));
+  assert.deepEqual([...used].filter((k) => !SARAH.palette[k]), [], 'keys missing from the palette');
+  assert.deepEqual(Object.keys(SARAH.palette).filter((k) => !used.has(k)), [], 'palette colors nobody uses');
+  for (const color of Object.values(SARAH.palette)) assert.match(color, /^#[0-9a-f]{6}$/i);
+  // Only the body moves between frames: the legs change, the head stays put.
+  for (let y = 0; y < 18; y++) assert.equal(SARAH.frames.stepL[y], SARAH.frames.idle[y], `row ${y}`);
 });
 
 test('merged rectangles cover every pixel exactly once, in its color', () => {
-  for (const rows of [portrait.rows, ...Object.values(mini.frames)]) {
+  for (const rows of [portrait.rows, ...Object.values(SARAH.frames)]) {
     const seen = rows.map((r) => [...r].map(() => '.'));
     for (const [key, rects] of mergeRects(rows)) {
       for (const { x, y, w, h } of rects) {

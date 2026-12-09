@@ -14,6 +14,13 @@
     "status": "College group project"
   },
   {
+    "repo": "Ecotech",
+    "site": "https://briandevbr.github.io/Ecotech/",
+    "preview": "assets/showcase/ecotech.jpg",
+    "description": "Environmental education platform: ask about sustainability in your own words and get a clear answer from an AI chat, with an interactive 3D globe of key places.",
+    "status": "College group project"
+  },
+  {
     "repo": "DaviPerrelli15/editorial-da-mentira",
     "site": "https://daviperrelli15.github.io/editorial-da-mentira/",
     "preview": "assets/showcase/editorial-da-mentira.jpg",

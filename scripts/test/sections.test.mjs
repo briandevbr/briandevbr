@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { BUTTONS, HERO, ORBIT, ORBIT_SYMBOLS, renderButton, renderHero, renderNavItem } from '../pixel/hero.mjs';
+import { BUTTONS, HERO, LINK_BUTTON_SIZE, ORBIT, ORBIT_SYMBOLS, renderButton, renderHero, renderNavItem } from '../pixel/hero.mjs';
 import { ICONS, iconFor } from '../pixel/icons.mjs';
 import { PAD, SHADOW, U, W, plain } from '../pixel/kit.mjs';
-import { litBlocks, pathStops, renderAbout, renderCertificates, renderContact, renderEducation, renderSectionTitle, renderShowcase, renderStack, renderStats, wrapSnake } from '../pixel/sections.mjs';
+import { SHOWCASE_W, litBlocks, pathStops, renderAbout, renderCertificates, renderContact, renderEducation, renderSectionTitle, renderShowcase, renderStack, renderStats, wrapSnake } from '../pixel/sections.mjs';
 
 const PROFILE = JSON.parse(await readFile(new URL('../../profile.json', import.meta.url), 'utf8'));
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
@@ -35,7 +35,8 @@ const PANELS = {
 
 test('every panel has the same width and frame', () => {
   for (const [name, svg] of Object.entries(PANELS)) {
-    assert.equal(viewBox(svg)[0], W, name);
+    // A showcase card is half a panel: the README shows two side by side.
+    assert.equal(viewBox(svg)[0], name === 'showcase' ? SHOWCASE_W : W, name);
     assert.ok(svg.includes(`width="${W - SHADOW}"`) || svg.includes('<path'), name);
   }
 });
@@ -132,10 +133,22 @@ test('the stack strip scrolls and rejects long names', () => {
   assert.throws(() => renderStack({ groups: [{ items: ['A REALLY LONG NAME, REALLY'] }], next: [] }), /stack item too long/);
 });
 
-test('a long site address breaks after a slash and stays in the panel', () => {
-  const lines = [...PANELS.showcase.matchAll(/<text x="([\d.]+)"[^>]*>(daviperrelli15[^<]*|editorial-da-mentira)<\/text>/g)];
-  assert.deepEqual(lines.map((m) => m[2]), ['daviperrelli15.github.io/', 'editorial-da-mentira']);
+test('a showcase card keeps every line inside it, at one height for any name', () => {
   assert.match(PANELS.showcase, /<image href="data:image\/jpeg;base64,/);
+  assert.match(PANELS.showcase, /aria-label="editorial-da-mentira \(live at daviperrelli15\.github\.io\/editorial-da-mentira\): Browser game about fake news\."/);
+  const short = renderShowcase({ ...PROJECT, name: 'Ecotech' }, JPEG);
+  const long = renderShowcase({ ...PROJECT, name: 'x'.repeat(22), status: 'Team game · contributor', languages: ['JavaScript', 'HTML', 'CSS'] }, JPEG);
+  assert.equal(viewBox(short)[1], viewBox(long)[1]);
+  // Pixel text is a scaled group of rects; no group passes the frame's inner edge.
+  const innerRight = 8 + SHOWCASE_W - 16 - SHADOW - 3 * U;
+  for (const svg of [short, long]) {
+    const groups = [...svg.matchAll(/<g transform="translate\(([\d.]+) [\d.]+\) scale\(([\d.]+)\)"[^>]*>(.*?)<\/g>/g)];
+    assert.ok(groups.length >= 3);
+    for (const [, x, p, body] of groups) {
+      const right = Math.max(...[...body.matchAll(/<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g)].map((m) => +m[1] + +m[2]));
+      assert.ok(+x + right * +p <= innerRight, `${x} + ${right}×${p} > ${innerRight}`);
+    }
+  }
   assert.throws(() => renderShowcase({ ...PROJECT, name: 'x'.repeat(23) }, JPEG), /showcase name too long/);
 });
 
@@ -156,6 +169,7 @@ test('the snake is nested markup, never an image', () => {
 
 test('buttons and nav items say where they go', () => {
   assert.match(renderButton('linkedin'), /aria-label="LinkedIn"/);
+  for (const kind of ['site', 'repo']) assert.deepEqual(viewBox(renderButton(kind)), [LINK_BUTTON_SIZE.width, LINK_BUTTON_SIZE.height], kind);
   assert.match(renderNavItem('EDUCATION'), /aria-label="Go to education"/);
   assert.throws(() => renderButton('tiktok'), /Unknown button: tiktok/);
 });
@@ -202,4 +216,16 @@ test('the typed role ends well before the orbit', () => {
     const end = PAD + 4 + 12 * rp + (role.length * 6 - 1) * rp + 3 * rp;
     assert.ok(end + 24 < ORBIT.cx - ORBIT.r - widest, role);
   }
+});
+
+// The bust is cut by the panel's inner bottom edge with room to float 9 px,
+// and the sprite is never stretched with extra rows.
+test('the hero avatar is the 60-row portrait, cut at the bottom edge', () => {
+  const H = viewBox(PANELS.hero)[1];
+  const innerBottom = H - SHADOW - 3 * U;
+  const [, ax, ay] = PANELS.hero.match(/<g transform="translate\(([\d.]+) ([\d.]+)\)"><g style="animation:float/).map(Number);
+  assert.ok(ay + 60 * 4 >= innerBottom + 9, 'bust bottom below the edge, even floating');
+  assert.ok(ay + 56 * 4 < innerBottom, 'shoulders visible');
+  assert.ok(!/M\d+ 6\dh1v1h-1z/.test(PANELS.hero), 'no rows past 59');
+  assert.equal(ax + 30.5 * 4, ORBIT.cx);
 });

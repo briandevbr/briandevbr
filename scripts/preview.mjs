@@ -28,7 +28,7 @@ export const SAMPLE_USER = {
     contributionCalendar: { totalContributions: 352 },
   },
 };
-export const SAMPLE_LANGS = { OrganizeMe: ['HTML', 'CSS', 'JavaScript'], fatosOnline: ['HTML', 'CSS', 'JavaScript'], 'editorial-da-mentira': ['JavaScript', 'HTML', 'CSS'] };
+export const SAMPLE_LANGS = { OrganizeMe: ['HTML', 'CSS', 'JavaScript'], fatosOnline: ['HTML', 'CSS', 'JavaScript'], 'editorial-da-mentira': ['JavaScript', 'HTML', 'CSS'], Ecotech: ['JavaScript', 'CSS', 'HTML'] };
 
 // A stand-in for the Platane/snk output: a contribution grid in the theme's
 // levels and a snake gliding over it (the real one comes from the workflow).

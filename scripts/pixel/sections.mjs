@@ -2,7 +2,7 @@
 // the stack strip, About (with the setup scene), Education (with the level
 // path), Certificates, the live projects, Stats, the snake and Contact.
 import { iconFor } from './icons.mjs';
-import { C, PAD, SHADOW, U, W, enter, escapeXml, heading, measure, notched, panel, paragraph, pixelText, pixelWidth, plain, star, text } from './kit.mjs';
+import { C, PAD, SHADOW, U, W, enter, escapeXml, frame, heading, measure, notched, panel, paragraph, pixelText, pixelWidth, plain, star, svgDoc, text } from './kit.mjs';
 import { pathScene, setupScene } from './scenes.mjs';
 
 const n = (v) => +(+v).toFixed(2);
@@ -244,37 +244,40 @@ export function renderSectionTitle(eyebrow, title, note) {
 }
 
 export const SHOWCASE_NAME_MAX = 22;
+// One live site as a gallery card: the README shows two per row, each at 50%,
+// so the card is half a panel wide. Screenshot on top, then the name, the
+// languages and the status. The description goes in the title (the alt text).
+export const SHOWCASE_W = 420;
 export function renderShowcase({ name, site, description, status, languages }, jpeg) {
   if (name.length > SHOWCASE_NAME_MAX) throw new Error(`showcase name too long (${name.length} > ${SHOWCASE_NAME_MAX}): ${name}`);
   const host = site.replace(/^https?:\/\//, '').replace(/\/$/, '');
-  const shot = { x: PAD, y: 36, w: 360, h: 180 };
-  const rx = shot.x + shot.w + 28;
-  const rw = RIGHT - rx;
-  const np = Math.min(4, Math.floor((rw / (6 * name.length - 1)) * 2) / 2);
-  const title = pixelText(name, rx, 48, np, C.text, { shadow: C.accentLo });
-  // The address breaks after a "/" when it is wider than the column.
-  const hostLines = [];
-  for (const part of host.split(/(?<=\/)/)) {
-    const last = hostLines.length - 1;
-    if (last >= 0 && measure(hostLines[last] + part, BODY) <= rw) hostLines[last] += part;
-    else hostLines.push(part);
-  }
-  const hy = 48 + 7 * np + 34;
-  const hostLine = hostLines.map((l, i) => text(rx, hy + i * 28, l, BODY, C.accentHi)).join('');
-  // The status tag drops to a smaller pixel when it would pass the column.
-  const sp = pixelWidth(status, 2.5) + 15 <= rw ? 2.5 : 2;
-  const st = tag(status.toUpperCase(), rx, hy + (hostLines.length - 1) * 28 + 20, { p: sp });
-  const langs = languages.length ? pixelText(languages.join(' · '), rx, hy + (hostLines.length - 1) * 28 + 20 + st.height + 22, 2.5, C.muted).svg : '';
-  const desc = paragraph(description, { x: PAD, y: shot.y + shot.h + 22, size: BODY, width: CW, fill: C.muted });
-  const H = shot.y + shot.h + 22 + desc.height + 44;
-  return panel({
+  const x0 = 8; // the frame sits 8 px in from each side, so two cards side by side keep a gap
+  const fw = SHOWCASE_W - 2 * x0;
+  const inner = 22;
+  const sw = fw - SHADOW - 2 * inner;
+  const shot = { x: x0 + inner, y: 32, w: sw, h: Math.round(sw / 2) };
+  // Every card has the same height, so a row of two lines up: the name gets
+  // the slot of the largest pixel and shrinks to fit a long name.
+  const slot = 7 * 4.5;
+  const np = Math.min(4.5, Math.floor((sw / (6 * name.length - 1)) * 2) / 2);
+  const fit = (value) => (pixelWidth(value, 2.5) <= sw ? 2.5 : 2);
+  const ny = shot.y + shot.h + 24;
+  const ly = ny + slot + 16;
+  const sy = ly + 7 * 2.5 + 12;
+  const H = sy + 7 * 2.5 + 26;
+  const title = pixelText(name, shot.x, ny + (slot - 7 * np) / 2, np, C.text, { shadow: C.accentLo });
+  const langLine = languages.join(' · ');
+  const langs = languages.length ? pixelText(langLine, shot.x, ly, fit(langLine), C.muted).svg : '';
+  const st = pixelText(status, shot.x, sy, fit(status), C.accent);
+  return svgDoc({
+    width: SHOWCASE_W,
     height: H,
     label: `${name} (live at ${host}): ${description}`,
     defs: `<clipPath id="shot"><rect x="${shot.x}" y="${shot.y}" width="${shot.w}" height="${shot.h}"/></clipPath>`,
-    body: `<g ${enter(0.05)}><path d="${notched(shot.x - U, shot.y - U, shot.w + 2 * U, shot.h + 2 * U, 1)}" fill="${C.line}"/>
+    body: `<g transform="translate(${x0} 0)">${frame(fw, H)}</g>
+<g ${enter(0.05)}><path d="${notched(shot.x - U, shot.y - U, shot.w + 2 * U, shot.h + 2 * U, 1)}" fill="${C.line}"/>
 <g clip-path="url(#shot)"><image href="data:image/jpeg;base64,${jpeg.toString('base64')}" x="${shot.x}" y="${shot.y}" width="${shot.w}" height="${shot.h}" preserveAspectRatio="xMidYMid slice"/></g></g>
-<g ${enter(0.2)}>${title.svg}${hostLine}${st.svg}${langs}</g>
-<g ${enter(0.35)}>${desc.svg}</g>`,
+<g ${enter(0.2)}>${title.svg}${langs}${st.svg}</g>`,
   });
 }
 

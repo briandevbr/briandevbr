@@ -46,17 +46,20 @@ export function renderProfileBlock(profile, assets, titles, { hasCv = false } = 
   return parts.join('\n\n');
 }
 
-// One card per live site, linking to the site, with LIVE SITE and SOURCE below.
+// Live sites as a gallery, two per row: each card at 50% links to its site;
+// below them, each card's LIVE SITE and SOURCE at 25%. Like the nav, the
+// images are written without spaces between them, so a row never wraps.
 export function renderShowcaseSection(projects, assets, titles) {
-  const blocks = projects.map((p) => {
-    const card = `showcase-${p.slug}.svg`;
-    return `<p align="center"><a href="${escapeXml(p.site)}">${img(assets, titles, card, '100%')}</a></p>
-${buttons(assets, { ...titles, 'button-site.svg': `Open the ${p.name} live site`, 'button-repo.svg': `${p.name} source code on GitHub` }, [
-    { href: p.site, file: 'button-site.svg' },
-    { href: p.url, file: 'button-repo.svg' },
-  ])}`;
-  });
-  return ['<a id="projects"></a>', panel(assets, titles, 'projects.svg'), ...blocks].join('\n\n');
+  const link = (href, file, width, alt) => `<a href="${escapeXml(href)}">${img(assets, { [file]: alt }, file, width)}</a>`;
+  const rows = [];
+  for (let i = 0; i < projects.length; i += 2) {
+    const pair = projects.slice(i, i + 2);
+    const cards = pair.map((p) => link(p.site, `showcase-${p.slug}.svg`, '50%', titles[`showcase-${p.slug}.svg`] ?? '')).join('');
+    const actions = pair.map((p) => link(p.site, 'button-site.svg', '25%', `Open the ${p.name} live site`)
+      + link(p.url, 'button-repo.svg', '25%', `${p.name} source code on GitHub`)).join('');
+    rows.push(`<p align="center">${cards}<br>${actions}</p>`);
+  }
+  return ['<a id="projects"></a>', panel(assets, titles, 'projects.svg'), ...rows].join('\n\n');
 }
 
 export function renderFooterBlock(profile, assets, titles, { hasCv = false } = {}) {
