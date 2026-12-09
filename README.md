@@ -8,15 +8,17 @@
 
 <p align="center"><a href="https://www.linkedin.com/in/david-brian-95b977425/"><img src="https://raw.githubusercontent.com/briandevbr/briandevbr/output/button-linkedin.svg" width="32%" alt="LinkedIn" /></a> <a href="mailto:mr.brian154@gmail.com"><img src="https://raw.githubusercontent.com/briandevbr/briandevbr/output/button-email.svg" width="32%" alt="Email" /></a></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/briandevbr/briandevbr/output/stack.svg" width="100%" alt="Stack: Python (em aprendizado), JavaScript (DOM), HTML Semântico, CSS moderno, Git, Vitest, Pop!_OS. Next: SQL, TypeScript." /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/briandevbr/briandevbr/output/stack.svg" width="100%" alt="Stack. Backend: Python (em aprendizado). Web: JavaScript (DOM), HTML Semântico, CSS moderno. Tooling: Git, Vitest, Pop!_OS. Next up: SQL, TypeScript." /></p>
 
 <a id="about"></a>
 
-<p align="center"><img src="https://raw.githubusercontent.com/briandevbr/briandevbr/output/about.svg" width="100%" alt="About me. Developer in training — JavaScript and the DOM, semantic HTML and modern CSS, written as clean code with one responsibility per module. I&#39;m Brian, an 18-year-old Systems Analysis &#38; Development student in my 2nd term at Uninassau, in Olinda, Pernambuco. Three processes are always running here: [ WEB ] Going from JavaScript fundamentals to the DOM, semantic HTML and modern CSS through the freeCodeCamp Full Stack curriculum, and covering what I write with unit tests (Vitest). [ PYTHON ] Starting Python from the fundamentals, one small script at a time, with the same rule as the web: one responsibility per module. Daily driver: Pop!_OS. [ TEAMWORK ] Shipping with classmates: college projects live on the web and a full restructure of the team game Editorial da Mentira — small commits, clear messages, one branch per feature. Current mission: become a solid backend developer, then grow into fullstack, with my English leveling up at PROLINFO (UPE) along the way. Now studying: JavaScript &#38; the DOM through the freeCodeCamp Full Stack curriculum; Unit tests with Vitest; English at PROLINFO (UPE). 6 public repos, 197 contributions in 12 months, 4 live sites." /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/briandevbr/briandevbr/output/about.svg" width="100%" alt="About me. Developer in training — JavaScript and the DOM, semantic HTML and modern CSS, written as clean code with one responsibility per module. I&#39;m Brian, an 18-year-old Systems Analysis &#38; Development student in my 2nd term at Uninassau, in Olinda, Pernambuco. Three processes are always running here: [ WEB ] Going from JavaScript fundamentals to the DOM, semantic HTML and modern CSS through the freeCodeCamp Full Stack curriculum, and covering what I write with unit tests (Vitest). [ PYTHON ] Starting Python from the fundamentals, one small script at a time, with the same rule as the web: one responsibility per module. Daily driver: Pop!_OS. [ TEAMWORK ] Shipping with classmates: college projects live on the web and a full restructure of the team game Editorial da Mentira — small commits, clear messages, one branch per feature. Current mission: become a solid backend developer, then grow into fullstack, with my English leveling up at PROLINFO (UPE) along the way. Now studying: JavaScript &#38; the DOM through the freeCodeCamp Full Stack curriculum; Unit tests with Vitest; English at PROLINFO (UPE). 6 public repos, 201 contributions in 12 months, 4 live sites." /></p>
 
 <a id="education"></a>
 
 <p align="center"><img src="https://raw.githubusercontent.com/briandevbr/briandevbr/output/education.svg" width="100%" alt="Education. Systems Analysis &#38; Development, Uninassau: Feb 2026 to 2028 (expected), 3rd term · in progress. English, PROLINFO (UPE): Aug 2026 to present, Level 1 done · Level 2 in progress. Full Stack curriculum, freeCodeCamp: Mar 2026 to present, In progress. Path: FEB 2026 ADS → MAR 2026 freeCodeCamp → AUG 2026 English → NOW ADS · 3rd term → 2028? Graduation." /></p>
+
+<p align="center"><a href="https://briandevbr.github.io/briandevbr/certificados/"><img src="https://raw.githubusercontent.com/briandevbr/briandevbr/output/button-certificates.svg" width="63%" alt="Certificates and events: documents and photos of awards, talks and presentations" /></a></p>
 <!-- profile:end -->
 
 <!-- showcase:start -->
@@ -32,7 +34,7 @@
 <!-- footer:start -->
 <a id="stats"></a>
 
-<p align="center"><img src="https://raw.githubusercontent.com/briandevbr/briandevbr/output/stats.svg" width="100%" alt="Stats. Languages: JavaScript 33.6%, HTML 26.9%, TypeScript 23.3%, CSS 16.2%. Contributions in the last 12 months: 197 in total — Commits 189 (95.9%), Pull requests 2 (1.0%), Issues 0 (0.0%), Other 6 (3.0%)." /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/briandevbr/briandevbr/output/stats.svg" width="100%" alt="Stats. Languages: JavaScript 34.9%, HTML 26.4%, TypeScript 22.8%, CSS 15.9%. Contributions in the last 12 months: 201 in total — Commits 193 (96.0%), Pull requests 2 (1.0%), Issues 0 (0.0%), Other 6 (3.0%)." /></p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/briandevbr/briandevbr/output/snake.svg" width="100%" alt="Snake eating my GitHub contribution graph" /></p>
 
