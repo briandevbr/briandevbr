@@ -46,12 +46,24 @@ test('snake colors come from the theme', () => {
   assert.equal(snkColorParams(THEMES.terminal), 'color_snake=#8cffa8&color_dots=#0a1f12,#0e4429,#006d32,#26a641,#39d353');
 });
 
-test('every pixel glyph is 5 columns by 7 rows', () => {
+test('every pixel glyph is 5 columns by 7 rows, or 11 for a full-height accent', () => {
   for (const [ch, glyph] of Object.entries(GLYPHS)) {
     const rows = glyph.split(' ');
-    assert.equal(rows.length, 7, ch);
+    assert.ok(rows.length === 7 || (rows.length === 11 && /[ÓÕÇ]/.test(ch)), ch);
     rows.forEach((r) => assert.match(r, /^[01]{5}$/, ch));
   }
+});
+
+// Ó, Õ and Ç keep the capital's full 7 rows: the accent goes 2 units above
+// the cap line, the cedilla 2 below the baseline. Other text is unchanged.
+test('accented capitals are drawn full height, around the cap line', () => {
+  const ys = (svg) => [...svg.matchAll(/<rect x="\d+" y="(-?\d+)" width="\d+" height="(\d+)"/g)].map((m) => [+m[1], +m[1] + +m[2]]);
+  const tall = ys(pixelText('PRÓXIMOS', 0, 0, 1, '#fff').svg);
+  assert.equal(Math.min(...tall.map(([a]) => a)), -2);
+  assert.equal(Math.max(...tall.map(([, b]) => b)), 7);
+  assert.equal(Math.max(...ys(pixelText('AÇO', 0, 0, 1, '#fff').svg).map(([, b]) => b)), 9);
+  assert.ok(ys(pixelText('PROXIMOS', 0, 0, 1, '#fff').svg).every(([a, b]) => a >= 0 && b <= 7));
+  assert.equal(pixelText('PRÓXIMOS', 0, 0, 2, '#fff').height, 14);
 });
 
 test('pixel text measures 6 columns per character', () => {

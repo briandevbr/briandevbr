@@ -38,8 +38,20 @@ test('the CV button only appears when the PDF exists', () => {
 });
 
 test('certificates show only when profile.json lists some', () => {
-  assert.ok(!renderProfileBlock({ ...PROFILE, certificates: [] }, ASSETS, {}).includes('certificates.svg'));
-  assert.ok(renderProfileBlock({ ...PROFILE, certificates: [{ name: 'x', issuer: 'y', date: '2026' }] }, ASSETS, {}).includes('certificates.svg'));
+  assert.ok(!renderProfileBlock({ ...PROFILE, certificates: [] }, ASSETS, {}).includes(`${ASSETS}/certificates.svg`));
+  assert.ok(renderProfileBlock({ ...PROFILE, certificates: [{ name: 'x', issuer: 'y', date: '2026' }] }, ASSETS, {}).includes(`${ASSETS}/certificates.svg`));
+});
+
+// The certificates page is one button under Education, nothing more.
+test('the certificates page is one button right under Education', () => {
+  const block = renderProfileBlock(PROFILE, ASSETS, { 'button-certificates.svg': 'Certificates and events' });
+  const parts = block.split('\n\n');
+  const at = parts.indexOf(`<p align="center"><img src="${ASSETS}/education.svg" width="100%" alt="" /></p>`);
+  assert.ok(at > 0);
+  assert.equal(parts[at + 1], `<p align="center"><a href="${PROFILE.links.certificates}"><img src="${ASSETS}/button-certificates.svg" width="63%" alt="Certificates and events" /></a></p>`);
+  assert.equal(block.match(/button-certificates\.svg/g).length, 1);
+  const { certificates, ...links } = PROFILE.links;
+  assert.ok(!renderProfileBlock({ ...PROFILE, links }, ASSETS, {}).includes('button-certificates.svg'));
 });
 
 test('live sites sit two per row, each card with its two buttons below, nothing to wrap on', () => {

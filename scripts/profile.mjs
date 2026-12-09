@@ -2,7 +2,7 @@
 // inside its panel; breaking one stops the run with a message that names the
 // field, the limit and the value.
 import { checkPixel, plain } from './pixel/kit.mjs';
-import { STACK_ITEM_MAX } from './pixel/sections.mjs';
+import { STACK_ITEM_MAX, STACK_LABEL_MAX } from './pixel/sections.mjs';
 
 export const LIMITS = {
   label: 26, greeting: 13, role: 22, roles: 6, tagline: 110,
@@ -46,6 +46,8 @@ export function validateProfile(p) {
   if (!/^https:\/\/\S+$/.test(l.linkedin ?? '')) fail(`links.linkedin must be an https URL (got ${JSON.stringify(l.linkedin)})`);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(l.email ?? '')) fail(`links.email must be an email address (got ${JSON.stringify(l.email)})`);
   if (l.cv !== undefined && !/\.pdf$/i.test(l.cv)) fail(`links.cv must point to a .pdf file (got ${JSON.stringify(l.cv)})`);
+  // The certificates page; its button sits under Education.
+  if (l.certificates !== undefined && !/^https:\/\/\S+$/.test(l.certificates)) fail(`links.certificates must be an https URL (got ${JSON.stringify(l.certificates)})`);
 
   const a = p.about ?? fail('about is required');
   str(a.lead, 'about.lead', LIMITS.lead);
@@ -89,6 +91,9 @@ export function validateProfile(p) {
 
   const s = p.stack ?? fail('stack is required');
   list(s.groups, 'stack.groups', 1, 6);
+  // Each area is a block titled in pixels: "> BACKEND", and the queue "> NEXT UP".
+  const labels = [...s.groups.map((g, i) => [g.label, `stack.groups[${i}].label`]), [s.nextLabel, 'stack.nextLabel']];
+  for (const [value, field] of labels) checkPixel(str(value, field, STACK_LABEL_MAX), field);
   for (const item of [...s.groups.flatMap((g) => g.items ?? []), ...(s.next ?? [])]) {
     checkPixel(item, 'stack item');
     if (item.length > STACK_ITEM_MAX) fail(`stack item too long (${item.length} > ${STACK_ITEM_MAX}): ${item}`);

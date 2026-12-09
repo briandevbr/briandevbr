@@ -40,7 +40,7 @@ async function fixture() {
   return dir;
 }
 
-const EXPECTED = ['about.svg', 'button-email.svg', 'button-linkedin.svg', 'button-repo.svg', 'button-site.svg', 'contact.svg', 'education.svg', 'hero.svg',
+const EXPECTED = ['about.svg', 'button-certificates.svg', 'button-email.svg', 'button-linkedin.svg', 'button-repo.svg', 'button-site.svg', 'contact.svg', 'education.svg', 'hero.svg',
   'nav-about.svg', 'nav-contact.svg', 'nav-education.svg', 'nav-projects.svg', 'nav-stats.svg', 'projects.svg', 'showcase-briandevbr-OrganizeMe.svg', 'snake.svg', 'stack.svg', 'stats.svg'];
 
 test('main draws every panel into dist and fills the three README blocks', async () => {
@@ -108,5 +108,5 @@ test('a missing snake stops the run with a hint', async () => {
 test('an SVG over its size limit is refused with the reason', () => {
   const big = Buffer.alloc(MAX_BYTES.showcase, 1);
   const projects = [{ slug: 'a-b', name: 'b', url: 'u', site: 'https://a.github.io/b/', description: 'd', status: 's', languages: [] }];
-  assert.throws(() => renderAll({ profile: PROFILE, projects, previews: [big], user: USER, snake: SNAKE, hasCv: false }), /showcase-a-b\.svg is \d+ bytes; the limit is 180000/);
+  assert.throws(() => renderAll({ profile: PROFILE, projects, previews: [big], user: USER, snake: SNAKE, hasCv: false }), /showcase-a-b\.svg is \d+ bytes; the limit is 400000/);
 });

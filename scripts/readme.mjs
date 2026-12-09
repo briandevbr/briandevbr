@@ -1,5 +1,6 @@
 // The README blocks the workflow owns. Everything visual is an image from the
 // output branch; each image's alt is the full text of its <title>.
+import { BUTTON_SIZE, buttonWidth } from './pixel/hero.mjs';
 import { escapeXml } from './pixel/kit.mjs';
 
 // Navigation: one image per section, 20% wide and written without spaces
@@ -42,6 +43,12 @@ export function renderProfileBlock(profile, assets, titles, { hasCv = false } = 
     '<a id="education"></a>',
     panel(assets, titles, 'education.svg'),
   ];
+  // One button under Education leads to the certificates page, drawn at the
+  // same scale as the 300-wide buttons at 32%.
+  if (profile.links.certificates) {
+    const width = `${Math.round((buttonWidth('certificates') / BUTTON_SIZE.width) * 32)}%`;
+    parts.push(`<p align="center"><a href="${escapeXml(profile.links.certificates)}">${img(assets, titles, 'button-certificates.svg', width)}</a></p>`);
+  }
   if (profile.certificates?.length) parts.push('<a id="certificates"></a>', panel(assets, titles, 'certificates.svg'));
   return parts.join('\n\n');
 }

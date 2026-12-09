@@ -44,6 +44,8 @@ test('links must be usable', () => {
   assert.throws(changed((p) => { p.links.linkedin = 'http://linkedin.com/in/x'; }), /links\.linkedin must be an https URL/);
   assert.throws(changed((p) => { p.links.email = 'not-an-email'; }), /links\.email must be an email address/);
   assert.throws(changed((p) => { p.links.cv = 'assets/cv.docx'; }), /links\.cv must point to a \.pdf file/);
+  assert.throws(changed((p) => { p.links.certificates = 'docs/certificados/'; }), /links\.certificates must be an https URL/);
+  assert.doesNotThrow(changed((p) => { delete p.links.certificates; }));
 });
 
 test('education dates, the current entry and the path size are checked', () => {
@@ -60,7 +62,14 @@ test('certificates are optional but checked when present', () => {
   assert.throws(changed((p) => { p.certificates = [{ name: 'X', issuer: 'Y', date: 'June' }]; }), /certificates\[0\]\.date must be YYYY or YYYY-MM/);
 });
 
-test('stack items fit their chip', () => {
+test('each stack area has a pixel title that fits its block', () => {
+  assert.throws(changed((p) => { delete p.stack.groups[0].label; }), /stack\.groups\[0\]\.label is required/);
+  assert.throws(changed((p) => { p.stack.nextLabel = 'NEXT STEPS TO LEARN NOW'; }), /stack\.nextLabel is too long \(23 > 18/);
+  assert.throws(changed((p) => { p.stack.groups[1].label = 'WEB ~ FRONT'; }), /stack\.groups\[1\]\.label: "~" is not in the pixel font/);
+  assert.doesNotThrow(changed((p) => { p.stack.nextLabel = 'PRÓXIMOS PASSOS'; }));
+});
+
+test('stack items fit their block', () => {
   assert.throws(changed((p) => { p.stack.next = ['A VERY LONG TOOL NAME, REALLY']; }), /stack item too long \(29 > 24\): A VERY LONG TOOL NAME, REALLY/);
   assert.doesNotThrow(changed((p) => { p.stack.groups[0].items = ['Python (em aprendizado)', 'HTML Semântico']; }));
 });

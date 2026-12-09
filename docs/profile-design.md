@@ -29,9 +29,10 @@ O README tem três blocos gerados, entre marcadores. O resto do arquivo é livre
   [ nav: ABOUT | EDUCATION | PROJECTS | STATS | CONTACT ]   5 imagens, 20% cada, cada uma com link
   [ hero ]            rótulo, "Hi, I'm Brian", cargo digitado, frase, avatar com órbita de símbolos
   [ LINKEDIN ] [ EMAIL ] [ DOWNLOAD CV ]                    botões; o de CV só com o PDF no repo
-  [ stack ]           faixa com logos deslizando devagar
+  [ stack ]           4 blocos de terminal: BACKEND, WEB, TOOLING, NEXT UP
   #about      [ about ]       texto, cena do setup, 3 números reais, processos, missão, estudando
   #education  [ education ]   caminho de fases com a Sarah + cards
+              [ 🏆 CERTIFICATES & EVENTS ↗ ]  um botão para a página de certificados (links.certificates)
   #certificates [ certificates ]  só se profile.json tiver certificados
 <!-- profile:end -->
 <!-- showcase:start -->
@@ -54,8 +55,13 @@ Regras do README:
   seu próprio link. Nada parece botão sem ser.
 - Live Projects é uma galeria: dois cards por linha a 50% e, embaixo, o
   LIVE SITE e o SOURCE de cada um a 25% (210×72, rótulo + seta), tudo sem
-  espaço entre as imagens, como a nav. O card (420 de largura) mostra print,
-  nome, linguagens e status; a descrição fica no `<title>`/`alt`.
+  espaço entre as imagens, como a nav. O card (420 de largura) é uma janela
+  de terminal: barra com `> NOME` e três quadradinhos, print do site ao vivo
+  (1280×800, 16:10, JPEG embutido), linguagens e status; a descrição fica no
+  `<title>`/`alt`.
+- O botão de certificados fica logo abaixo da Educação, a 63% (mesma escala
+  dos botões de 300 a 32%). Nada dos certificados entra no perfil: ficam na
+  página `docs/certificados/` (seção 12).
 - Painéis: `width="100%"`. Todos têm a mesma largura (840), a mesma moldura e o
   mesmo espaçamento interno (`PAD = 44`); só o card de projeto tem a metade.
 - `alt` de cada imagem = o `<title>` do SVG, extraído pelo gerador.
@@ -66,6 +72,7 @@ Regras do README:
 |---|---|
 | `profile.json` | Todo o conteúdo: hero, links, about, education, certificates, contact, stack |
 | `showcase.json` | Sites no ar (repo, site, print, descrição, status) — inalterado |
+| `certificates.json` | Dados da página de certificados (seção 12) |
 | `assets/avatar.json` | Avatar como dados: paleta, retrato 60×60, quadro de piscar |
 | `assets/sarah.json` | A Sarah (cachorra do Brian) como dados: paleta própria, 38×29, 3 quadros |
 | `scripts/pixel/kit.mjs` | **Cores (uma linha)**, temas, fonte pixel 5×7, texto, moldura, `svgDoc` |
@@ -78,6 +85,7 @@ Regras do README:
 | `scripts/github.mjs` | API do GitHub (GraphQL) + `aboutStats` |
 | `scripts/readme.mjs` | Os três blocos do README |
 | `scripts/generate-cards.mjs` | Orquestra: valida, busca, desenha em `dist/`, atualiza o README |
+| `scripts/certificates-page.mjs` | Gera `docs/certificados/index.html` e `tokens.css` a partir de `certificates.json` e do kit |
 | `scripts/preview.mjs` | Prévia local sem token: `node scripts/preview.mjs` → `_preview/index.html` |
 
 ## 4. Cores
@@ -135,7 +143,11 @@ O teste de contraste (`kit.test.mjs`) exige texto ≥ 7:1, `muted` e `accent`
   (`</>`, `JS`, `{}`, `HTML`, `=>`, `CSS`, `[]`, `GIT`, banco, `PY`) dão uma
   volta em 36 s atrás do avatar, cada um girando ao contrário pra ficar em pé,
   e somem ao passar atrás do busto; brilhos de pixel aparecem e somem.
-- Stack: faixa desliza contínua e devagar (26 px/s).
+- Stack: os blocos entram em cascata (tudo no lugar em 0,84 s); depois só o
+  cursor de cada título pisca (1,6 s). Nada desliza.
+- Stats: números e textos parados desde o primeiro quadro; as barras de
+  linguagem acendem bloco a bloco, a rosca enche em 16 passos no sentido
+  horário e um cursor pisca depois de LANGUAGES e CONTRIBUTIONS.
 - About: monitor com código digitando e rolando, vapor do café, luzes do PC,
   planta balançando de leve.
 - Education: a Sarah anda de marco em marco, cada marco acende na
@@ -184,7 +196,9 @@ pernas mudam entre quadros).
 | caminho de fases | até 5 marcos | um por entrada + "now" + fim previsto |
 | `certificates` | 0–6; nome 60, emissor 30, `date` | seção só aparece com pelo menos um |
 | `contact.text` | 90 | |
-| itens da `stack` | 24 | fonte pixel; o logo vem do nome base ("CSS moderno" → CSS) |
+| `links.certificates` | https | opcional; com ele, o botão de certificados aparece sob a Educação |
+| `stack.groups[].label` / `stack.nextLabel` | 18 | fonte pixel; título de cada bloco (`> BACKEND`) |
+| itens da `stack` | 24 | o logo vem do nome base ("CSS moderno" → CSS) |
 
 Erro de validação para a execução antes de qualquer chamada à API, com campo,
 limite e valor: `profile.json: hero.greeting is too long (17 > 13 characters): …`.
@@ -205,17 +219,18 @@ Números do About (todos da API): repositórios públicos, contribuições nos
 7. Commita o README como `briandevbr` se algum bloco mudou
 
 Limites de tamanho por SVG (o celular carrega todos): 120 KB por painel,
-180 KB por card de projeto (o print vai embutido), 400 KB para a cobrinha.
+400 KB por card de projeto (o print 1280×800 vai embutido), 400 KB para a cobrinha.
 
 ## 10. Testes
 
 `node --test scripts/test/*.test.mjs` (só Node, sem dependências):
 
 - `avatar` — grade 60×60, paleta 16–24 cores, quadro de piscar, quadros da Sarah, cobertura exata dos retângulos, simetria
-- `kit` — temas completos, contraste, glifos, quebra de linha, legibilidade a 390, `svgDoc`
+- `kit` — temas completos, contraste, glifos (Ó, Õ e Ç em altura cheia), quebra de linha, legibilidade a 390, `svgDoc`
 - `profile` — limites e mensagens de erro do `profile.json`
-- `sections` — largura/moldura, `role="img"` + `<title>`, só transform/opacity, hero e órbita, About com o texto inteiro, caminho, projetos, stats, cobrinha
-- `readme` — nav sem espaço, âncoras, botões, CV condicional, certificados, marcadores
+- `sections` — largura/moldura, `role="img"` + `<title>`, só transform/opacity, hero e órbita, stack em blocos (≤ 1 s), About com o texto inteiro, caminho, projetos, stats (números parados), cobrinha
+- `readme` — nav sem espaço, âncoras, botões, CV condicional, certificados, botão sob a Educação, marcadores
+- `certificates-page` — página em dia com o gerador, rótulos honestos, imagens locais com alt e sem metadados, cores do kit
 - `generate` — arquivos gerados, README idempotente, números da API, erros claros, limite de tamanho
 - `github` — idiomas, contribuições, `aboutStats`, consulta de repositórios públicos
 - `workflow` — cores da cobrinha = tema ativo, ordem dos passos, commits como `briandevbr`
@@ -230,3 +245,24 @@ node scripts/preview.mjs
 Gera `_preview/` (ignorada pelo git) com o perfil inteiro em cada paleta,
 desenhado pelo gerador real com dados de exemplo, numa página que imita o
 GitHub: botões de paleta, tema claro/escuro e larguras 1280/390.
+
+## 12. Página de certificados
+
+Fora do perfil, em `docs/certificados/` (GitHub Pages a partir de `main` /
+`docs`): **https://briandevbr.github.io/briandevbr/certificados/**.
+
+- `certificates.json` → `node scripts/certificates-page.mjs` → `index.html` e
+  `tokens.css` (cores, moldura, botões e fonte pixel vindos do kit; nunca
+  editar à mão). `style.css` e `script.js` são escritos à mão, HTML/CSS/JS
+  sem dependências; `docs/.nojekyll` desliga o Jekyll.
+- Ordem: topo (Brian, Certificados e eventos, voltar ao GitHub) →
+  certificados e declarações (Ideathon, Extensão, Ôxe Maker) → apresentações
+  na faculdade (EcoTech primeiro) → rodapé com GitHub e LinkedIn.
+- Rótulos honestos, derivados do `type`: `certificado` → "Certificado de
+  reconhecimento · 1º lugar"; `declaracao` → "Declaração de participação".
+  Declaração nunca é chamada de certificado (o teste confere).
+- Imagens em `img/`: WebP ≤ 1600 px e ≤ 300 KB, miniatura `-thumb` de 720 px,
+  sem EXIF/GPS, nomes sem espaço, `loading="lazy"` e `alt` descritivo. Listas
+  manuscritas de alunos desfocadas por inteiro; rosto de aluno, desfocado.
+- Lightbox em `<dialog>`: Enter abre, setas navegam no mesmo card, Tab fica
+  dentro, Esc fecha e o foco volta à miniatura.

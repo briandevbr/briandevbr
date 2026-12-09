@@ -1,0 +1,121 @@
+{
+  "owner": "Brian",
+  "title": "Certificados e eventos",
+  "links": {
+    "github": "https://github.com/briandevbr",
+    "linkedin": "https://www.linkedin.com/in/briandevbr"
+  },
+  "documents": [
+    {
+      "id": "ideathon",
+      "type": "certificado",
+      "placement": "1º lugar",
+      "title": "Ideathon Uninassau Olinda 2026.2",
+      "issuer": "Uninassau Olinda",
+      "date": "22 e 23/10/2026",
+      "hours": "4 horas",
+      "summary": "Primeiro lugar no Ideathon com o projeto fatosOnline, uma página de checagem de fatos contra a desinformação.",
+      "project": {
+        "name": "fatosOnline",
+        "repo": "https://github.com/briandevbr/fatosOnline",
+        "site": "https://briandevbr.github.io/fatosOnline/"
+      },
+      "document": {
+        "file": "ideathon-certificado",
+        "alt": "Certificado de reconhecimento do Ideathon Uninassau Olinda 2026.2: primeiro lugar, 4 horas, 22 e 23 de outubro de 2026"
+      },
+      "photos": [
+        {
+          "file": "ideathon-premiacao",
+          "alt": "Equipes premiadas do Ideathon segurando os certificados no auditório da Uninassau Olinda"
+        }
+      ]
+    },
+    {
+      "id": "extensao",
+      "type": "declaracao",
+      "title": "Atividades Aplicadas de Extensão 1",
+      "issuer": "ETE José Alencar Gomes da Silva (Janga, Paulista-PE)",
+      "date": "19/11/2026",
+      "hours": "4h30/aula",
+      "summary": "Minicurso “Fake News: aprender e identificar para não compartilhar” (minicurso, cartilha e gincana) no projeto Ponte Saber, para 50 estudantes do 2º ano de Administração e Design Gráfico.",
+      "project": {
+        "name": "Editorial da Mentira",
+        "role": "colaborador",
+        "repo": "https://github.com/DaviPerrelli15/editorial-da-mentira",
+        "site": "https://daviperrelli15.github.io/editorial-da-mentira/"
+      },
+      "document": {
+        "file": "extensao-declaracao",
+        "alt": "Declaração da ETE José Alencar Gomes da Silva sobre o minicurso de fake news em 19 de novembro de 2026, com a lista de estudantes desfocada"
+      },
+      "photos": [
+        {
+          "file": "extensao-pos-verdade",
+          "alt": "Integrantes da equipe apresentando o slide “A era da pós-verdade” no minicurso"
+        },
+        {
+          "file": "extensao-deepfakes",
+          "alt": "Equipe explicando o slide “O que são deepfakes?” diante da turma"
+        },
+        {
+          "file": "extensao-turma",
+          "alt": "Sala de aula vista do fundo durante o minicurso, com a equipe em pé à frente"
+        }
+      ]
+    },
+    {
+      "id": "oxemaker",
+      "type": "declaracao",
+      "title": "Ôxe Maker 2026",
+      "issuer": "ETE José Alencar Gomes da Silva (Janga, Paulista-PE)",
+      "date": "01/12/2026",
+      "hours": "5 horas/aula",
+      "summary": "Oficina “Proteção de dados em jogos: até onde você iria por cliques?” no Ôxe Maker, pelo projeto Ponte Saber.",
+      "project": {
+        "name": "Editorial da Mentira",
+        "role": "colaborador",
+        "repo": "https://github.com/DaviPerrelli15/editorial-da-mentira",
+        "site": "https://daviperrelli15.github.io/editorial-da-mentira/"
+      },
+      "document": {
+        "file": "oxemaker-declaracao",
+        "alt": "Declaração da ETE José Alencar Gomes da Silva sobre a oficina no Ôxe Maker em 1º de dezembro de 2026, com a lista de estudantes desfocada"
+      },
+      "photos": [
+        {
+          "file": "oxemaker-painel",
+          "alt": "Equipe em frente ao painel do Ôxe Maker 2026"
+        },
+        {
+          "file": "oxemaker-palco",
+          "alt": "Equipe diante do palco do Ôxe Maker 2026, com o telão do evento ao fundo"
+        },
+        {
+          "file": "oxemaker-oficina",
+          "alt": "Equipe conduzindo a oficina de proteção de dados em jogos na sala de aula"
+        }
+      ]
+    }
+  ],
+  "presentations": [
+    {
+      "id": "ecotech",
+      "title": "EcoTech",
+      "course": "[preencher]",
+      "date": "[preencher]",
+      "summary": "Plataforma de educação ambiental: perguntas sobre sustentabilidade respondidas por um chat com IA, com um globo 3D interativo de lugares-chave.",
+      "project": {
+        "name": "EcoTech",
+        "repo": "https://github.com/briandevbr/Ecotech",
+        "site": "https://briandevbr.github.io/Ecotech/"
+      },
+      "photos": [
+        {
+          "file": "ecotech-site",
+          "alt": "Página inicial do EcoTech ao vivo, com a apresentação do projeto e o globo 3D"
+        }
+      ]
+    }
+  ]
+}

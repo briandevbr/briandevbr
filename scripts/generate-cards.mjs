@@ -10,8 +10,9 @@ import { renderAbout, renderCertificates, renderContact, renderEducation, render
 import { validateProfile } from './profile.mjs';
 import { NAV, renderFooterBlock, renderProfileBlock, renderShowcaseSection, replaceBetweenMarkers } from './readme.mjs';
 
-// Phones load every image of the profile: no SVG may grow past this.
-export const MAX_BYTES = { default: 120_000, showcase: 180_000, snake: 400_000 };
+// Phones load every image of the profile: no SVG may grow past this. A
+// showcase card carries its 1280×800 screenshot inside, hence its own limit.
+export const MAX_BYTES = { default: 120_000, showcase: 400_000, snake: 400_000 };
 export const maxBytes = (file) => (file.startsWith('showcase-') ? MAX_BYTES.showcase : file === 'snake.svg' ? MAX_BYTES.snake : MAX_BYTES.default);
 
 export const titleOf = (svg) => svg.match(/<title>([\s\S]*?)<\/title>/)?.[1]
@@ -31,7 +32,8 @@ export function renderAll({ profile, projects, previews, user, snake, hasCv }) {
   };
   if (profile.certificates?.length) files['certificates.svg'] = renderCertificates(profile.certificates);
   for (const { id, label } of NAV) files[`nav-${id}.svg`] = renderNavItem(label);
-  for (const kind of Object.keys(BUTTONS)) if (kind !== 'cv' || hasCv) files[`button-${kind}.svg`] = renderButton(kind);
+  const wanted = { cv: hasCv, certificates: Boolean(profile.links.certificates) };
+  for (const kind of Object.keys(BUTTONS)) if (wanted[kind] ?? true) files[`button-${kind}.svg`] = renderButton(kind);
   projects.forEach((project, i) => { files[`showcase-${project.slug}.svg`] = renderShowcase(project, previews[i]); });
   for (const [name, svg] of Object.entries(files)) {
     const size = Buffer.byteLength(svg);

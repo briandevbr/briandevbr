@@ -179,6 +179,11 @@ export const GLYPHS = {
   '|': '00100 00100 00100 00100 00100 00100 00100', '[': '01110 01000 01000 01000 01000 01000 01110',
   ']': '01110 00010 00010 00010 00010 00010 01110', '{': '00110 01000 01000 11000 01000 01000 00110',
   '}': '01100 00010 00010 00011 00010 00010 01100', 'Â': '00100 01010 00000 01110 10001 11111 10001',
+  // Full-height accented capitals: 11 rows, the accent in 2 rows above the
+  // cap line and the cedilla in 2 rows below it (see pixelText).
+  'Ó': '00010 00100 01110 10001 10001 10001 10001 10001 01110 00000 00000',
+  'Õ': '01101 10110 01110 10001 10001 10001 10001 10001 01110 00000 00000',
+  'Ç': '00000 00000 01110 10001 10000 10000 10000 10001 01110 00100 01000',
   // Lowercase, drawn only where the text asks to keep its case (the greeting).
   a: '00000 00000 01110 00001 01111 10001 01111', b: '10000 10000 10110 11001 10001 10001 11110',
   c: '00000 00000 01110 10000 10000 10001 01110', d: '00001 00001 01101 10011 10001 10001 01111',
@@ -207,16 +212,23 @@ export const pixelWidth = (value, p) => (String(value).length * 6 - 1) * p;
 
 // Pixel text as merged rectangles in glyph units, scaled by p. With a shadow,
 // the same text is drawn one unit down-right in the shadow color first.
-// Text is drawn in capitals unless keepCase is set.
+// Text is drawn in capitals unless keepCase is set. y is the cap line: the
+// accent of a full-height capital (Ó) sits 2 units above it, a cedilla 2
+// below the baseline; text without them is drawn exactly as before.
+export const PIXEL_ABOVE = 2;
 export function pixelText(value, x, y, p, fill, { shadow, keepCase = false } = {}) {
   const chars = [...(keepCase ? String(value) : String(value).toUpperCase())];
-  const rows = Array.from({ length: 7 }, () => '');
+  const tall = chars.some((ch) => GLYPHS[ch]?.split(' ').length === 11);
+  const rows = Array.from({ length: tall ? 11 : 7 }, () => '');
   chars.forEach((ch, i) => {
     const glyph = GLYPHS[ch];
     if (!glyph) throw new Error(`Unsupported pixel character: "${ch}"`);
-    glyph.split(' ').forEach((row, r) => { rows[r] += row.replace(/0/g, '.').replace(/1/g, 'x') + (i < chars.length - 1 ? '.' : ''); });
+    let lines = glyph.split(' ');
+    if (tall && lines.length === 7) lines = ['00000', '00000', ...lines, '00000', '00000'];
+    lines.forEach((row, r) => { rows[r] += row.replace(/0/g, '.').replace(/1/g, 'x') + (i < chars.length - 1 ? '.' : ''); });
   });
-  const rects = [...mergeRects(rows).values()].flat().map((r) => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"/>`).join('');
+  const lift = tall ? PIXEL_ABOVE : 0;
+  const rects = [...mergeRects(rows).values()].flat().map((r) => `<rect x="${r.x}" y="${r.y - lift}" width="${r.w}" height="${r.h}"/>`).join('');
   const at = (dx, dy, color) => `<g transform="translate(${n(x + dx)} ${n(y + dy)}) scale(${p})" fill="${color}">${rects}</g>`;
   return {
     svg: `${shadow ? at(p, p, shadow) : ''}${at(0, 0, fill)}`,

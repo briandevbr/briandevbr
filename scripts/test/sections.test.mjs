@@ -128,9 +128,45 @@ test('education cards put the current entry first', () => {
   for (const e of others) assert.ok(seen.lastIndexOf(current.title) < seen.lastIndexOf(e.title), e.title);
 });
 
-test('the stack strip scrolls and rejects long names', () => {
-  assert.match(PANELS.stack, /@keyframes marquee/);
-  assert.throws(() => renderStack({ groups: [{ items: ['A REALLY LONG NAME, REALLY'] }], next: [] }), /stack item too long/);
+// The stack reads in a second: one block per area, all in place by 1 s,
+// and afterwards only the title cursors blink. Nothing scrolls.
+test('the stack is one block per area, in place within a second', () => {
+  const svg = PANELS.stack;
+  assert.doesNotMatch(svg, /marquee|translateX/);
+  const label = svg.match(/aria-label="([^"]+)"/)[1];
+  for (const g of PROFILE.stack.groups) assert.ok(label.includes(`${g.label[0]}${g.label.slice(1).toLowerCase()}: ${g.items.join(', ')}`), g.label);
+  assert.ok(label.includes(`Next up: ${PROFILE.stack.next.join(', ')}`));
+  const seen = words(svg);
+  for (const item of [...PROFILE.stack.groups.flatMap((g) => g.items), ...PROFILE.stack.next]) assert.ok(seen.includes(item), item);
+  const ends = [...svg.matchAll(/animation:enter ([\d.]+)s \S+ ([\d.]+)s both/g)].map((m) => +m[1] + +m[2]);
+  assert.ok(ends.length > PROFILE.stack.groups.length);
+  assert.ok(Math.max(...ends) <= 1, `last entrance ends at ${Math.max(...ends)} s`);
+  const loops = [...svg.matchAll(/animation:(\w+) [^"]*infinite/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(loops)], ['blink']);
+  assert.equal(loops.length, PROFILE.stack.groups.length + 1);
+  assert.ok(+svg.match(/animation:blink ([\d.]+)s/)[1] >= 1.2, 'the cursor blinks slowly');
+});
+
+test('the stack rejects names that do not fit their block', () => {
+  const stack = { groups: [{ label: 'WEB', items: ['HTML'] }], nextLabel: 'NEXT UP', next: [] };
+  assert.doesNotThrow(() => renderStack(stack));
+  assert.throws(() => renderStack({ ...stack, next: ['A REALLY LONG NAME, REALLY'] }), /stack item too long/);
+  assert.throws(() => renderStack({ ...stack, nextLabel: 'A REALLY LONG TITLE HERE' }), /stack label too long/);
+});
+
+// Stats: every word and number is there from the first frame; only the
+// bars, the donut fill and the two title cursors move.
+test('stats keep words and numbers still and fill the art in about a second', () => {
+  const svg = PANELS.stats;
+  assert.doesNotMatch(svg, /animation:enter/);
+  const fills = [...svg.matchAll(/<(rect|g)([^>]*) style="animation:on \.01s ([\d.]+)s both"/g)];
+  const bars = fills.filter((m) => m[1] === 'rect');
+  const max = Math.max(...LANGS.map((l) => l.percent));
+  assert.equal(bars.length, LANGS.reduce((sum, l) => sum + litBlocks(l.percent, max), 0));
+  assert.equal(fills.filter((m) => m[1] === 'g').length, 16, 'the donut fills in 16 steps');
+  assert.ok(Math.max(...fills.map((m) => +m[3])) < 1.5);
+  assert.equal([...svg.matchAll(/animation:blink 1\.6s linear [\d.]+s infinite/g)].length, 2);
+  assert.equal([...svg.matchAll(/infinite/g)].length, 2);
 });
 
 test('a showcase card keeps every line inside it, at one height for any name', () => {

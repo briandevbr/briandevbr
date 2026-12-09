@@ -200,6 +200,7 @@ export const ICON_ART = {
   site: ['..xxxxx..', '.x..x..x.', 'x..x.x..x', 'xxxxxxxxx', 'x..x.x..x', 'xxxxxxxxx', 'x..x.x..x', '.x..x..x.', '..xxxxx..'],
   repo: ['.........', '..x...x..', '.x.....x.', 'x...x...x', 'x..x....x', '.x.x...x.', '..x...x..', '.........', '.........'],
   cv: ['xxxxxx...', 'x....xx..', 'x....x.x.', 'x....xxxx', 'x.xxx...x', 'x.......x', 'x.xxxxx.x', 'x.......x', 'xxxxxxxxx'],
+  certificates: ['xxxxxxxxx', 'x.xxxxx.x', 'x.xxxxx.x', '.xxxxxxx.', '..xxxxx..', '...xxx...', '....x....', '...xxx...', '..xxxxx..'],
 };
 export const BUTTONS = {
   linkedin: { label: 'LINKEDIN', primary: true, alt: 'LinkedIn' },
@@ -207,6 +208,8 @@ export const BUTTONS = {
   cv: { label: 'DOWNLOAD CV', primary: false, alt: 'Download CV (PDF)' },
   site: { label: 'LIVE SITE', primary: true, alt: 'Live site', link: true },
   repo: { label: 'SOURCE', primary: false, alt: 'Source code', link: true },
+  // Under Education, to the certificates page (profile.json links.certificates).
+  certificates: { label: 'CERTIFICATES & EVENTS', primary: false, alt: 'Certificates and events: documents and photos of awards, talks and presentations', wide: true },
 };
 export const BUTTON_SIZE = { width: 300, height: 76 };
 // LIVE SITE and SOURCE sit four to a row under the gallery cards (25% each):
@@ -241,10 +244,37 @@ ${iconSvg(ARROW_ART, left + pixelWidth(b.label, p) + gap, cy - 3.5 * ip, ip, b.p
   });
 }
 
+// A wide button for one link of its own: icon, label and the "opens a page"
+// arrow, as tall as the others and as wide as its label needs.
+const WIDE = { p: 3.5, ip: 3, ap: 3, pad: 34 };
+const wideContent = (b) => 9 * WIDE.ip + 14 + pixelWidth(b.label, WIDE.p) + 14 + 7 * WIDE.ap;
+export const buttonWidth = (kind) => (BUTTONS[kind].wide ? Math.round(wideContent(BUTTONS[kind]) + 2 * WIDE.pad) + 8 : BUTTON_SIZE.width);
+function renderWideButton(kind, b) {
+  const w = buttonWidth(kind);
+  const h = BUTTON_SIZE.height;
+  const fw = w - 8;
+  const fh = h - 8;
+  const content = wideContent(b);
+  const left = (fw - content) / 2;
+  const fg = b.primary ? C.bg3 : C.text;
+  return svgDoc({
+    width: w, height: h, label: b.alt,
+    body: `<path d="${notched(8, 8, fw, fh, 2)}" fill="#000" fill-opacity=".28"/>
+<path d="${notched(0, 0, fw, fh, 2)}" fill="${C.line}"/>
+<path d="${notched(U, U, fw - 2 * U, fh - 2 * U, 1)}" fill="${b.primary ? C.accent : C.bg2}"/>
+<rect x="${2 * U}" y="${U}" width="${fw - 4 * U}" height="${U}" fill="${b.primary ? C.accentHi : C.frameHi}"/>
+<rect x="${2 * U}" y="${fh - 2 * U}" width="${fw - 4 * U}" height="${U}" fill="#000" fill-opacity=".22"/>
+${iconSvg(ICON_ART[kind], left, (fh - 9 * WIDE.ip) / 2, WIDE.ip, b.primary ? fg : C.accent)}
+${pixelText(b.label, left + 9 * WIDE.ip + 14, (fh - 7 * WIDE.p) / 2, WIDE.p, fg).svg}
+${iconSvg(ARROW_ART, left + 9 * WIDE.ip + 14 + pixelWidth(b.label, WIDE.p) + 14, (fh - 7 * WIDE.ap) / 2, WIDE.ap, b.primary ? fg : C.accentHi)}`,
+  });
+}
+
 export function renderButton(kind) {
   const b = BUTTONS[kind];
   if (!b) throw new Error(`Unknown button: ${kind}`);
   if (b.link) return renderLinkButton(b);
+  if (b.wide) return renderWideButton(kind, b);
   const { width: w, height: h } = BUTTON_SIZE;
   const fw = w - 8;
   const fh = h - 8;

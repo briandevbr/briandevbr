@@ -2,7 +2,7 @@
 // the stack strip, About (with the setup scene), Education (with the level
 // path), Certificates, the live projects, Stats, the snake and Contact.
 import { iconFor } from './icons.mjs';
-import { C, PAD, SHADOW, U, W, enter, escapeXml, frame, heading, measure, notched, panel, paragraph, pixelText, pixelWidth, plain, star, svgDoc, text } from './kit.mjs';
+import { C, PAD, SHADOW, U, W, enter, frame, heading, measure, notched, panel, paragraph, pixelText, pixelWidth, plain, star, svgDoc, text } from './kit.mjs';
 import { pathScene, setupScene } from './scenes.mjs';
 
 const n = (v) => +(+v).toFixed(2);
@@ -33,47 +33,65 @@ const logo = (name, x, y, size, fill) => (iconFor(name)
   ? `<svg x="${n(x)}" y="${n(y)}" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="geometricPrecision"><path fill="${fill}" d="${iconFor(name)}"/></svg>`
   : '');
 
-// ── Stack strip ─────────────────────────────────────────────────────────────
+// ── Stack ───────────────────────────────────────────────────────────────────
+// One terminal block per area, in two columns, readable at a glance: the
+// blocks drop in one after another (all in place by 0.9 s), then only the
+// cursor after each title blinks. Without motion everything shows at once.
 export const STACK_ITEM_MAX = 24;
-export function renderStack({ groups, next }) {
-  const items = [...groups.flatMap((g) => g.items).map((name) => ({ name, next: false })), ...next.map((name) => ({ name, next: true }))];
-  for (const { name } of items) {
-    if (name.length > STACK_ITEM_MAX) throw new Error(`stack item too long (${name.length} > ${STACK_ITEM_MAX}): ${name}`);
+export const STACK_LABEL_MAX = 18;
+const BLINK = '@keyframes blink{0%,55%{opacity:1}56%,100%{opacity:.15}}';
+const cursor = (x, y, delay) => `<rect x="${n(x)}" y="${n(y)}" width="12.5" height="17.5" fill="${C.accentHi}" style="animation:blink 1.6s linear ${delay}s infinite"/>`;
+const blockLogo = (name, x, y, size, fill) => logo(name, x, y, size, fill)
+  || `<rect x="${n(x + 5)}" y="${n(y + 5)}" width="${size - 10}" height="${size - 10}" fill="none" stroke="${fill}" stroke-width="2"/>`;
+
+export function renderStack({ groups, next, nextLabel }) {
+  const areas = [...groups.map((g) => ({ title: g.label, items: g.items, queued: false })), { title: nextLabel, items: next, queued: true }];
+  for (const a of areas) {
+    if (a.title.length > STACK_LABEL_MAX) throw new Error(`stack label too long (${a.title.length} > ${STACK_LABEL_MAX}): ${a.title}`);
+    for (const name of a.items) if (name.length > STACK_ITEM_MAX) throw new Error(`stack item too long (${name.length} > ${STACK_ITEM_MAX}): ${name}`);
   }
-  const H = 124;
-  const mid = (H - SHADOW) / 2;
-  const plateRight = 190;
-  const p = 3;
-  // One chip per tool: logo, then the name in pixels. Queued tools are dashed.
-  let x = 0;
-  const chips = items.map(({ name, next: queued }) => {
-    const hasLogo = Boolean(iconFor(name));
-    const w = 18 + (hasLogo ? 26 + 12 : 0) + pixelWidth(name, p) + 18 + (queued ? pixelWidth('NEXT', 2) + 14 : 0);
-    const cx = x;
-    x += w + 16;
-    const fg = queued ? C.muted : C.text;
-    const shell = queued
-      ? `<rect x="${cx + 1}" y="${mid - 25}" width="${w - 2}" height="50" fill="${C.bg}" stroke="${C.frameHi}" stroke-width="2" stroke-dasharray="6 4"/>`
-      : `${box(cx, mid - 26, w, 52)}`;
-    const nameX = cx + 18 + (hasLogo ? 38 : 0);
-    const queuedTag = queued ? pixelText('NEXT', nameX + pixelWidth(name, p) + 12, mid - 7, 2, C.accent).svg : '';
-    return `${shell}${logo(name, cx + 18, mid - 13, 26, queued ? C.muted : C.accentHi)}${pixelText(name, nameX, mid - 10.5, p, fg).svg}${queuedTag}`;
+  const gap = 20;
+  const bw = (CW - gap) / 2;
+  const bar = 40;
+  const rowH = 34;
+  const top = 76;
+  // Areas 1, 3… on the left, 2, 4… on the right, each block as tall as its
+  // list; the last block of the shorter column stretches so both end level.
+  const bh = (k) => 2 * U + bar + 14 + k * rowH + 8;
+  const cols = [[], []];
+  areas.forEach((a, i) => cols[i % 2].push({ a, i }));
+  const colH = cols.map((c) => c.reduce((sum, { a }) => sum + bh(a.items.length), 0) + Math.max(c.length - 1, 0) * gap);
+  const tallest = Math.max(...colH);
+  const parts = [];
+  cols.forEach((c, col) => {
+    let y = top;
+    c.forEach(({ a, i }, k) => {
+      const x = PAD + col * (bw + gap);
+      const h = bh(a.items.length) + (k === c.length - 1 ? tallest - colH[col] : 0);
+      const d = 0.05 + i * 0.12;
+      const barY = y + (a.queued ? U : 2 * U);
+      const shell = a.queued
+        ? `<rect x="${x + 1}" y="${y + 1}" width="${bw - 2}" height="${h - 2}" fill="${C.bg}" stroke="${C.frameHi}" stroke-width="2" stroke-dasharray="6 4"/>`
+        : box(x, y, bw, h);
+      const ty = barY + (bar - 17.5) / 2;
+      const title = pixelText(`> ${a.title}`, x + 18, ty, 2.5, C.accent);
+      const items = a.items.map((name, j) => {
+        const ry = y + 2 * U + bar + 14 + j * rowH;
+        const fg = a.queued ? C.muted : C.text;
+        return `<g ${enter(d + 0.08 + j * 0.05, 0.3)}>${blockLogo(name, x + 18, ry + 2, 22, a.queued ? C.muted : C.accentHi)}${text(x + 54, ry + 20, name, BODY, fg)}</g>`;
+      }).join('');
+      parts[i] = `<g ${enter(d, 0.35)}>${shell}<rect x="${x + U}" y="${barY}" width="${bw - 2 * U}" height="${bar}" fill="${C.bg3}"/>${title.svg}${cursor(x + 18 + title.width + 7.5, ty, 1)}${items}</g>`;
+      y += h + gap;
+    });
   });
-  const seq = x; // one full sequence, gap included
-  const viewport = W - SHADOW - 3 * U - plateRight;
-  const copies = Math.ceil(viewport / seq) + 1;
-  const strip = Array.from({ length: copies }, (_, i) => `<g transform="translate(${i * seq} 0)">${chips.join('')}</g>`).join('');
-  const label = pixelText('STACK', 44, mid - 10.5, p, C.accent);
-  const all = items.map((i) => i.name);
+  const H = top + tallest + 28 + SHADOW;
+  const label = pixelText('STACK', PAD + 22, 32, 3, C.accent);
+  const say = (t) => `${t[0]}${t.slice(1).toLowerCase()}`;
   return panel({
     height: H,
-    label: `Stack: ${groups.flatMap((g) => g.items).join(', ')}. Next: ${next.join(', ')}.`,
-    defs: `<clipPath id="mq"><rect x="${plateRight + 4}" y="${3 * U}" width="${viewport - 4}" height="${H - SHADOW - 6 * U}"/></clipPath>`,
-    css: [`@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-${seq}px)}}`],
-    body: `${star(30, mid, 3, C.accent)}${label.svg}
-<rect x="${plateRight}" y="${3 * U}" width="4" height="${H - SHADOW - 6 * U}" fill="${C.line}"/>
-<g clip-path="url(#mq)"><g transform="translate(${plateRight + 24} 0)"><g style="animation:marquee ${n(seq / 26)}s linear infinite">${strip}</g></g></g>
-<!-- ${escapeXml(all.join(' · '))} -->`,
+    label: `Stack. ${areas.map((a) => `${say(a.title)}: ${a.items.join(', ')}`).join('. ')}.`,
+    css: [BLINK],
+    body: `${star(PAD + 6, 42.5, 3, C.accent)}${label.svg}\n${parts.join('\n')}`,
   });
 }
 
@@ -245,8 +263,9 @@ export function renderSectionTitle(eyebrow, title, note) {
 
 export const SHOWCASE_NAME_MAX = 22;
 // One live site as a gallery card: the README shows two per row, each at 50%,
-// so the card is half a panel wide. Screenshot on top, then the name, the
-// languages and the status. The description goes in the title (the alt text).
+// so the card is half a panel wide. A terminal window (title bar with the
+// project name, 16:10 screenshot of the live site), then the languages and
+// the status. The description goes in the title (the alt text).
 export const SHOWCASE_W = 420;
 export function renderShowcase({ name, site, description, status, languages }, jpeg) {
   if (name.length > SHOWCASE_NAME_MAX) throw new Error(`showcase name too long (${name.length} > ${SHOWCASE_NAME_MAX}): ${name}`);
@@ -255,17 +274,21 @@ export function renderShowcase({ name, site, description, status, languages }, j
   const fw = SHOWCASE_W - 2 * x0;
   const inner = 22;
   const sw = fw - SHADOW - 2 * inner;
-  const shot = { x: x0 + inner, y: 32, w: sw, h: Math.round(sw / 2) };
-  // Every card has the same height, so a row of two lines up: the name gets
-  // the slot of the largest pixel and shrinks to fit a long name.
-  const slot = 7 * 4.5;
-  const np = Math.min(4.5, Math.floor((sw / (6 * name.length - 1)) * 2) / 2);
+  const bar = { x: x0 + inner, y: 28, h: 32 };
+  const shot = { x: bar.x, y: bar.y + bar.h, w: sw, h: Math.round((sw * 10) / 16) }; // 16:10, like the 1280×800 print
+  // Title bar: "> NAME" in pixels and three squares on the right; a long
+  // name drops to a smaller pixel so the card keeps one height.
+  const dots = [C.frameHi, C.muted, C.accent];
+  const dotsW = dots.length * 10 + (dots.length - 1) * 6;
+  const room = sw - 12 - dotsW - 16;
+  const label = `> ${name}`;
+  const tp = pixelWidth(label, 2.5) <= room ? 2.5 : 2;
+  const title = pixelText(label, bar.x + 12, bar.y + (bar.h - 7 * tp) / 2, tp, C.text);
+  const dotSvg = dots.map((c, i) => `<rect x="${bar.x + sw - 12 - dotsW + i * 16}" y="${bar.y + 11}" width="10" height="10" fill="${c}"/>`).join('');
   const fit = (value) => (pixelWidth(value, 2.5) <= sw ? 2.5 : 2);
-  const ny = shot.y + shot.h + 24;
-  const ly = ny + slot + 16;
+  const ly = shot.y + shot.h + 22;
   const sy = ly + 7 * 2.5 + 12;
   const H = sy + 7 * 2.5 + 26;
-  const title = pixelText(name, shot.x, ny + (slot - 7 * np) / 2, np, C.text, { shadow: C.accentLo });
   const langLine = languages.join(' · ');
   const langs = languages.length ? pixelText(langLine, shot.x, ly, fit(langLine), C.muted).svg : '';
   const st = pixelText(status, shot.x, sy, fit(status), C.accent);
@@ -275,67 +298,83 @@ export function renderShowcase({ name, site, description, status, languages }, j
     label: `${name} (live at ${host}): ${description}`,
     defs: `<clipPath id="shot"><rect x="${shot.x}" y="${shot.y}" width="${shot.w}" height="${shot.h}"/></clipPath>`,
     body: `<g transform="translate(${x0} 0)">${frame(fw, H)}</g>
-<g ${enter(0.05)}><path d="${notched(shot.x - U, shot.y - U, shot.w + 2 * U, shot.h + 2 * U, 1)}" fill="${C.line}"/>
+<g ${enter(0.05)}><path d="${notched(bar.x - U, bar.y - U, sw + 2 * U, bar.h + shot.h + 2 * U, 1)}" fill="${C.line}"/>
+<rect x="${bar.x}" y="${bar.y}" width="${sw}" height="${bar.h}" fill="${C.bg3}"/>${title.svg}${dotSvg}
+<rect x="${bar.x}" y="${bar.y + bar.h - 2}" width="${sw}" height="2" fill="${C.frame}"/>
 <g clip-path="url(#shot)"><image href="data:image/jpeg;base64,${jpeg.toString('base64')}" x="${shot.x}" y="${shot.y}" width="${shot.w}" height="${shot.h}" preserveAspectRatio="xMidYMid slice"/></g></g>
-<g ${enter(0.2)}>${title.svg}${langs}${st.svg}</g>`,
+<g ${enter(0.2)}>${langs}${st.svg}</g>`,
   });
 }
 
 // ── Stats ───────────────────────────────────────────────────────────────────
+// Every word and number is in place from the first frame. Only the art
+// moves, terminal style: each language bar loads block by block, the donut
+// fills clockwise, and a cursor blinks after each box title.
 const BLOCKS = 10;
 export const litBlocks = (percent, max) => Math.max(1, Math.round((percent / max) * BLOCKS));
+const ON = '@keyframes on{from{opacity:0}to{opacity:1}}';
+const appear = (delay) => `style="animation:on .01s ${n(delay)}s both"`;
 
 // A donut drawn on a grid of pixels: each cell takes the color of its slice.
-export function pixelDonut(cx, cy, slices, colors, { r = 13, inner = 8, u = 5 } = {}) {
+// With sectors, the cells come in that many clockwise groups (for the fill).
+export function pixelDonut(cx, cy, slices, colors, { r = 13, inner = 8, u = 5, sectors = 1 } = {}) {
   const total = slices.reduce((s, v) => s + v, 0);
-  const cells = [];
+  const groups = Array.from({ length: sectors }, () => new Map());
   for (let j = -r; j < r; j++) {
     for (let i = -r; i < r; i++) {
       const dx = i + 0.5;
       const dy = j + 0.5;
       const d = Math.hypot(dx, dy);
       if (d > r || d < inner) continue;
+      const a = (Math.atan2(dx, -dy) + 2 * Math.PI) % (2 * Math.PI); // clockwise from 12 o'clock
       let color = C.bg3;
       if (total) {
-        const a = (Math.atan2(dx, -dy) + 2 * Math.PI) % (2 * Math.PI); // clockwise from 12 o'clock
         let acc = 0;
         for (let k = 0; k < slices.length; k++) {
           acc += (slices[k] / total) * 2 * Math.PI;
           if (a < acc) { color = colors[k]; break; }
         }
       }
-      cells.push([cx + i * u, cy + j * u, color]);
+      const byColor = groups[Math.min(sectors - 1, Math.floor((a / (2 * Math.PI)) * sectors))];
+      (byColor.get(color) ?? byColor.set(color, []).get(color)).push(`<rect x="${n(cx + i * u)}" y="${n(cy + j * u)}" width="${u}" height="${u}"/>`);
     }
   }
-  const byColor = new Map();
-  for (const [x, y, c] of cells) (byColor.get(c) ?? byColor.set(c, []).get(c)).push(`<rect x="${n(x)}" y="${n(y)}" width="${u}" height="${u}"/>`);
-  return [...byColor].map(([c, r_]) => `<g fill="${c}">${r_.join('')}</g>`).join('');
+  const svgs = groups.map((byColor) => [...byColor].map(([c, r_]) => `<g fill="${c}">${r_.join('')}</g>`).join(''));
+  return sectors === 1 ? svgs[0] : svgs;
 }
 
 export function renderStats(langs, slices) {
   const head = heading('BY THE NUMBERS', 'STATS');
   let y = head.bottom;
-  const parts = [`<g ${enter(0.05)}>${head.svg}</g>`];
+  const parts = [head.svg];
   const gap = 20;
   const bw = (CW - gap) / 2;
   const rowH = 36;
   // Contributions: legend rows plus the "last 12 months" line, beside the donut.
   const contribH = 66 + (slices.length + 1) * rowH + 18;
   const boxH = Math.max(70 + Math.max(langs.length, 1) * rowH + 6, contribH);
+  const boxTitle = (label, x) => {
+    const t = pixelText(label, x, y + 28, 2.5, C.accent);
+    return `${t.svg}${cursor(x + t.width + 7.5, y + 28, 1.2)}`;
+  };
 
   // Languages: name, a bar of 10 blocks scaled to the top language, the share.
+  // The dark blocks are drawn first; the lit ones appear over them in order.
   const max = Math.max(...langs.map((l) => l.percent), 1);
   const rows = langs.map((l, i) => {
     const ry = y + 72 + i * rowH;
     const lit = litBlocks(l.percent, max);
-    const blocks = Array.from({ length: BLOCKS }, (_, b) => `<rect x="${PAD + 152 + b * 10}" y="${ry + 5}" width="7" height="14" fill="${b < lit ? C.accent : C.bg3}"/>`).join('');
+    const block = (b, fill, extra = '') => `<rect x="${PAD + 152 + b * 10}" y="${ry + 5}" width="7" height="14" fill="${fill}"${extra}/>`;
+    const base = Array.from({ length: BLOCKS }, (_, b) => block(b, C.bg3)).join('');
+    const on = Array.from({ length: lit }, (_, b) => block(b, C.accent, ` ${appear(0.25 + i * 0.12 + b * 0.055)}`)).join('');
     const pctText = `${l.percent.toFixed(1)}%`;
-    return `${text(PAD + 22, ry + 20, fit(l.name, 122), BODY, C.text)}${blocks}${pixelText(pctText, PAD + bw - 22 - pixelWidth(pctText, 2.5), ry + 4, 2.5, C.accentHi).svg}`;
+    return `${text(PAD + 22, ry + 20, fit(l.name, 122), BODY, C.text)}${base}${on}${pixelText(pctText, PAD + bw - 22 - pixelWidth(pctText, 2.5), ry + 4, 2.5, C.accentHi).svg}`;
   });
   if (!rows.length) rows.push(text(PAD + 22, y + 92, 'No public code yet.', BODY, C.muted));
-  parts.push(`<g ${enter(0.2)}>${box(PAD, y, bw, boxH)}${pixelText('LANGUAGES', PAD + 22, y + 28, 2.5, C.accent).svg}${rows.join('')}</g>`);
+  parts.push(`${box(PAD, y, bw, boxH)}${boxTitle('LANGUAGES', PAD + 22)}${rows.join('')}`);
 
-  // Contributions: the donut in pixels, the total inside, a legend with values.
+  // Contributions: the empty ring first, the slices filling it clockwise,
+  // the total inside and a legend with values.
   const bx = PAD + bw + gap;
   const colors = [C.accent, C.accentHi, C.text, C.frameHi];
   const total = slices.reduce((s, v) => s + v.value, 0);
@@ -345,7 +384,10 @@ export function renderStats(langs, slices) {
   const legendTop = y + 66;
   const dcx = bx + 22 + dr * du;
   const dcy = legendTop + 76;
-  const donut = pixelDonut(dcx, dcy, slices.map((s) => s.value), colors, { r: dr, inner: 8, u: du });
+  const ring = pixelDonut(dcx, dcy, [], colors, { r: dr, inner: 8, u: du });
+  const fill = total
+    ? pixelDonut(dcx, dcy, slices.map((s) => s.value), colors, { r: dr, inner: 8, u: du, sectors: 16 }).map((svg, k) => `<g ${appear(0.3 + k * 0.04)}>${svg}</g>`).join('')
+    : '';
   // The total sits in the hole; its label goes under the ring.
   const tp = String(total).length > 3 ? 2.5 : 3;
   const tot = pixelText(String(total), dcx - pixelWidth(String(total), tp) / 2, dcy - 3.5 * tp, tp, C.text);
@@ -358,11 +400,11 @@ export function renderStats(langs, slices) {
     return `<rect x="${lx}" y="${ly + 6}" width="12" height="12" fill="${colors[i]}"/><rect x="${lx}" y="${ly + 6}" width="12" height="12" fill="none" stroke="${C.line}" stroke-width="2"/>${text(lx + 20, ly + 20, fit(s.label, room), BODY, C.text)}${value.svg}`;
   }).join('');
   const note = text(lx, legendTop + slices.length * rowH + 20, 'last 12 months', BODY, C.muted);
-  parts.push(`<g ${enter(0.35)}>${box(bx, y, bw, boxH)}${pixelText('CONTRIBUTIONS', bx + 22, y + 28, 2.5, C.accent).svg}${donut}${tot.svg}${totLabel.svg}${legend}${note}</g>`);
+  parts.push(`${box(bx, y, bw, boxH)}${boxTitle('CONTRIBUTIONS', bx + 22)}${ring}${fill}${tot.svg}${totLabel.svg}${legend}${note}`);
   y += boxH + 40;
 
   const label = `Stats. Languages: ${langs.map((l) => `${l.name} ${l.percent.toFixed(1)}%`).join(', ') || 'no public code yet'}. Contributions in the last 12 months: ${total} in total — ${slices.map((s) => `${s.label} ${s.value} (${share(s.value)}%)`).join(', ')}.`;
-  return panel({ height: y, label, body: parts.join('\n') });
+  return panel({ height: y, label, css: [ON, BLINK], body: parts.join('\n') });
 }
 
 // ── Snake ───────────────────────────────────────────────────────────────────
