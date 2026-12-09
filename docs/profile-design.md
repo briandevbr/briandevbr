@@ -27,7 +27,7 @@ O README tem três blocos gerados, entre marcadores. O resto do arquivo é livre
 ```text
 <!-- profile:start -->
   [ nav: ABOUT | EDUCATION | PROJECTS | STATS | CONTACT ]   5 imagens, 20% cada, cada uma com link
-  [ hero ]            rótulo, "HI, I'M DAVID", cargo digitado, frase, avatar com brilho
+  [ hero ]            rótulo, "Hi, I'm Brian", cargo digitado, frase, avatar com órbita de símbolos
   [ LINKEDIN ] [ EMAIL ] [ DOWNLOAD CV ]                    botões; o de CV só com o PDF no repo
   [ stack ]           faixa com logos deslizando devagar
   #about      [ about ]       texto, cena do setup, 3 números reais, processos, missão, estudando
@@ -64,7 +64,7 @@ Regras do README:
 | `showcase.json` | Sites no ar (repo, site, print, descrição, status) — inalterado |
 | `assets/avatar.json` | Avatar como dados: paleta, retrato 60×60, quadro de piscar, mini 20×29 (3 quadros) |
 | `scripts/pixel/kit.mjs` | **Cores (uma linha)**, temas, fonte pixel 5×7, texto, moldura, `svgDoc` |
-| `scripts/pixel/sprite.mjs` | Lê o avatar e desenha sprites com `<rect>` mesclados |
+| `scripts/pixel/sprite.mjs` | Lê o avatar e desenha sprites: `<rect>` mesclados ou um quadrado 1×1 por pixel (retrato do hero) |
 | `scripts/pixel/hero.mjs` | Hero, itens da nav, botões |
 | `scripts/pixel/scenes.mjs` | Cena do setup (About) e caminho de fases (Education) |
 | `scripts/pixel/sections.mjs` | Stack, About, Education, Certificates, projetos, Stats, Snake, Contact |
@@ -126,8 +126,10 @@ O teste de contraste (`kit.test.mjs`) exige texto ≥ 7:1, `muted` e `accent`
   aparece pronto e parado (o primeiro cargo inteiro, o caminho no "now", a
   barra de XP cheia).
 - Hero: avatar flutua; pisca rápido a cada ~4,6 s; cargo digita, pausa,
-  apaga, digita o próximo (cursor piscando suave); brilhos de pixel aparecem
-  e somem perto do avatar.
+  apaga, digita o próximo (cursor piscando suave); 10 símbolos de código
+  (`</>`, `JS`, `{}`, `HTML`, `=>`, `CSS`, `[]`, `GIT`, banco, `PY`) dão uma
+  volta em 36 s atrás do avatar, cada um girando ao contrário pra ficar em pé,
+  e somem ao passar atrás do busto; brilhos de pixel aparecem e somem.
 - Stack: faixa desliza contínua e devagar (26 px/s).
 - About: monitor com código digitando e rolando, vapor do café, luzes do PC,
   planta balançando de leve.
@@ -144,8 +146,9 @@ Para conferir o estado final no Chromium: `emulateMedia({ reducedMotion })`
 linhas de cada sprite (`.` = transparente):
 
 - `portrait` 60×60: o retrato do hero (cabelo cacheado, contorno limpo, fundo
-  transparente).
-- `blink` 23×8 em (19, 29): só os olhos fechados, sobreposto ao retrato.
+  transparente), simétrico em torno da coluna 30 (olhos, boca e cabelo
+  espelhados; o teste confere pixel a pixel).
+- `blink` 23×7 em (19, 29): só os olhos fechados, sobreposto ao retrato.
 - `mini` 20×29: `idle`, `stepL`, `stepR` para o caminho de fases.
 
 O desenho junta vizinhos da mesma cor em retângulos (`mergeRects`), o que deixa
@@ -157,7 +160,7 @@ grade, paleta (16–24 cores, todas usadas) e o tamanho dos quadros.
 | Campo | Limite | Observação |
 |---|---|---|
 | `hero.label` | 26 | fonte pixel |
-| `hero.greeting` | 13 | fonte pixel; `**palavra**` sai na cor de destaque |
+| `hero.greeting` | 13 | fonte pixel com minúsculas (mantém maiúsculas/minúsculas); `**palavra**` sai na cor de destaque |
 | `hero.roles` | 1–6 itens, 22 cada | fonte pixel; digitados em ciclo |
 | `hero.tagline` | 110 | |
 | `links.linkedin` / `links.email` | https / e-mail | |
@@ -171,7 +174,7 @@ grade, paleta (16–24 cores, todas usadas) e o tamanho dos quadros.
 | caminho de fases | até 5 marcos | um por entrada + "now" + fim previsto |
 | `certificates` | 0–6; nome 60, emissor 30, `date` | seção só aparece com pelo menos um |
 | `contact.text` | 90 | |
-| itens da `stack` | 15 | fonte pixel |
+| itens da `stack` | 24 | fonte pixel; o logo vem do nome base ("CSS moderno" → CSS) |
 
 Erro de validação para a execução antes de qualquer chamada à API, com campo,
 limite e valor: `profile.json: hero.greeting is too long (17 > 13 characters): …`.
@@ -198,10 +201,10 @@ Limites de tamanho por SVG (o celular carrega todos): 120 KB por painel,
 
 `node --test scripts/test/*.test.mjs` (só Node, sem dependências):
 
-- `avatar` — grade 60×60, paleta 16–24 cores, quadro de piscar, mini, cobertura exata dos retângulos
+- `avatar` — grade 60×60, paleta 16–24 cores, quadro de piscar, mini, cobertura exata dos retângulos, simetria
 - `kit` — temas completos, contraste, glifos, quebra de linha, legibilidade a 390, `svgDoc`
 - `profile` — limites e mensagens de erro do `profile.json`
-- `sections` — largura/moldura, `role="img"` + `<title>`, só transform/opacity, hero, About com o texto inteiro, caminho, projetos, stats, cobrinha
+- `sections` — largura/moldura, `role="img"` + `<title>`, só transform/opacity, hero e órbita, About com o texto inteiro, caminho, projetos, stats, cobrinha
 - `readme` — nav sem espaço, âncoras, botões, CV condicional, certificados, marcadores
 - `generate` — arquivos gerados, README idempotente, números da API, erros claros, limite de tamanho
 - `github` — idiomas, contribuições, `aboutStats`, consulta de repositórios públicos

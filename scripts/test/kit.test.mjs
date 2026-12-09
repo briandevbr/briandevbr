@@ -88,3 +88,10 @@ test('documents are labelled images with reduced motion', () => {
   assert.match(svg, /shape-rendering="crispEdges"/);
   assert.match(svg, /@media \(prefers-reduced-motion: reduce\)\{\*\{animation:none!important\}\}/);
 });
+
+test('lowercase is drawn only when the text keeps its case', () => {
+  assert.notEqual(pixelText('Brian', 0, 0, 1, '#000', { keepCase: true }).svg, pixelText('BRIAN', 0, 0, 1, '#000').svg);
+  assert.equal(pixelText('Brian', 0, 0, 1, '#000').svg, pixelText('BRIAN', 0, 0, 1, '#000').svg);
+  assert.doesNotThrow(() => checkPixel("Hi, I'm Brian", 'hero.greeting', { keepCase: true }));
+  assert.throws(() => checkPixel('Olá', 'hero.greeting', { keepCase: true }), /hero\.greeting: "á" is not in the pixel font \(use A-Z, a-z, /);
+});

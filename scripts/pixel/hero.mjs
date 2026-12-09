@@ -1,13 +1,13 @@
 // The top of the profile: the navigation items, the hero (greeting, typed
 // role, tagline and the animated avatar) and the link buttons.
-import { AVATAR, spriteSvg } from './sprite.mjs';
+import { AVATAR, pixelSvg } from './sprite.mjs';
 import { C, PAD, SHADOW, U, W, enter, frame, notched, paragraph, pixelText, pixelWidth, plain, star, svgDoc } from './kit.mjs';
 
 const n = (v) => +(+v).toFixed(2);
 const pct = (v) => `${+v.toFixed(3)}%`;
 
 // ── Hero ────────────────────────────────────────────────────────────────────
-export const HERO = { height: 452, textWidth: 452, rolePixel: 3, greetingPixel: 6 };
+export const HERO = { height: 452, textWidth: 400, rolePixel: 2.75, greetingPixel: 5 };
 // Typing rhythm of the role line.
 const TYPE = 0.075; // s per character typed
 const ERASE = 0.035; // s per character erased
@@ -46,22 +46,70 @@ function roleLine(roles, x, y, p) {
   return { svg: groups.join(''), css, total };
 }
 
-// A disc of pixels: one rectangle per row of a circle with radius r units of u.
-function pixelDisc(cx, cy, r, u, fill) {
-  const rows = [];
-  for (let j = -r; j < r; j++) {
-    const yMid = j + 0.5;
-    const half = Math.round(Math.sqrt(Math.max(r * r - yMid * yMid, 0)));
-    if (half > 0) rows.push(`<rect x="${n(cx - half * u)}" y="${n(cy + j * u)}" width="${n(2 * half * u)}" height="${u}"/>`);
+// ── Orbit ───────────────────────────────────────────────────────────────────
+// Code symbols circling the avatar once every ORBIT.period seconds, just
+// outside a dotted pixel ring that turns with them. Each symbol counter-turns
+// at the same speed, so it stays upright all the way round. Center and radius
+// are in panel pixels.
+export const ORBIT = { cx: 640, cy: 236, r: 140, ring: 122, period: 36 };
+const DB = ['.xxxxxxx.', 'x.......x', 'xxxxxxxxx', 'x.......x', 'xxxxxxxxx', 'x.......x', '.xxxxxxx.'];
+export const ORBIT_SYMBOLS = [
+  { text: '</>' }, { text: 'JS' }, { text: '{}' }, { text: 'HTML', p: 2.5 }, { text: '=>' },
+  { text: 'CSS' }, { text: '[]' }, { text: 'GIT' }, { art: DB, label: 'DB' }, { text: 'PY' },
+];
+
+function orbitSymbol(sym, fill) {
+  const p = sym.p ?? 3;
+  if (sym.art) {
+    const w = sym.art[0].length * p;
+    const h = sym.art.length * p;
+    const d = sym.art.flatMap((row, j) => [...row].map((c, i) => (c === 'x' ? `M${i} ${j}h1v1h-1z` : ''))).join('');
+    const at = (dx, color) => `<path transform="translate(${n(-w / 2 + dx)} ${n(-h / 2 + dx)}) scale(${p})" fill="${color}" d="${d}"/>`;
+    return { svg: `${at(p, C.accentLo)}${at(0, fill)}`, half: w / 2 };
   }
-  return `<g fill="${fill}">${rows.join('')}</g>`;
+  const w = pixelWidth(sym.text, p);
+  return { svg: pixelText(sym.text, -w / 2, -3.5 * p, p, fill, { shadow: C.accentLo }).svg, half: w / 2 };
 }
 
-// Sparkles near the avatar: stars that fade and grow in turn.
+export function renderOrbit({ cx, cy, r, ring, period } = ORBIT) {
+  const step = 360 / ORBIT_SYMBOLS.length;
+  const rad = (deg) => (deg * Math.PI) / 180;
+  const placed = ORBIT_SYMBOLS.map((sym, i) => {
+    const angle = -90 + i * step; // the first symbol starts at the top
+    const { svg, half } = orbitSymbol(sym, i % 2 ? C.accentHi : C.accent);
+    const x = n(r * Math.cos(rad(angle)));
+    const y = n(r * Math.sin(rad(angle)));
+    return { angle, half, svg: `<g transform="translate(${x} ${y})"><g style="animation:upright ${period}s linear infinite">${svg}</g></g>` };
+  });
+  // The ring: a square every 3°, with four brighter nodes on it.
+  const dots = [];
+  for (let a = 0; a < 360; a += 3) dots.push(`M${n(ring * Math.cos(rad(a)) - 1.5)} ${n(ring * Math.sin(rad(a)) - 1.5)}h3v3h-3z`);
+  const nodes = [1, 4, 6, 9].map((i) => {
+    const a = rad(-90 + (i + 0.5) * step);
+    return `M${n(ring * Math.cos(a) - 3)} ${n(ring * Math.sin(a) - 3)}h6v6h-6z`;
+  }).join('');
+  // A still mask fades the orbit out as it goes down behind the bust, so no
+  // half-hidden symbol peeks out beside the shirt.
+  const box = r + 40;
+  const defs = `<linearGradient id="ofade" gradientUnits="userSpaceOnUse" x1="0" y1="${Math.round(r * 0.42)}" x2="0" y2="${Math.round(r * 0.78)}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`
+    + `<mask id="omask" maskUnits="userSpaceOnUse" x="${-box}" y="${-box}" width="${2 * box}" height="${2 * box}"><rect x="${-box}" y="${-box}" width="${2 * box}" height="${2 * box}" fill="url(#ofade)"/></mask>`;
+  return {
+    defs,
+    css: [
+      '@keyframes orbit{from{transform:rotate(0)}to{transform:rotate(360deg)}}',
+      '@keyframes upright{from{transform:rotate(0)}to{transform:rotate(-360deg)}}',
+    ],
+    svg: `<g transform="translate(${cx} ${cy})"><g mask="url(#omask)"><g style="animation:orbit ${period}s linear infinite">`
+      + `<path fill="${C.accent}" fill-opacity=".6" d="${dots.join('')}"/><path fill="${C.accentHi}" d="${nodes}"/>`
+      + `${placed.map((s) => s.svg).join('')}</g></g></g>`,
+  };
+}
+
+// Sparkles around the orbit: stars that fade and grow in turn (offsets from its center).
 const SPARKLES = [
-  { dx: -138, dy: -96, p: 4, delay: 0 }, { dx: 116, dy: -124, p: 5, delay: 1.1 },
-  { dx: 122, dy: 8, p: 3, delay: 2.0 }, { dx: -150, dy: 40, p: 3, delay: 0.6 },
-  { dx: 78, dy: -170, p: 3, delay: 1.6 }, { dx: -96, dy: -160, p: 2.5, delay: 2.6 },
+  { dx: -122, dy: -148, p: 4, delay: 0 }, { dx: 150, dy: -122, p: 5, delay: 1.1 },
+  { dx: 162, dy: 96, p: 3, delay: 2.0 }, { dx: -140, dy: 150, p: 3, delay: 0.6 },
+  { dx: 40, dy: -200, p: 3, delay: 1.6 }, { dx: 120, dy: 178, p: 2.5, delay: 2.6 },
 ];
 
 export function renderHero({ hero }) {
@@ -70,27 +118,33 @@ export function renderHero({ hero }) {
   const x = PAD + 4;
   const css = [];
 
-  // Left: label, greeting (the **word** in accent), typed role, tagline.
+  // Left: label, greeting (the **word** in accent, case kept), typed role, tagline.
   const label = pixelText(hero.label, x + 22, 120, 2.5, C.accent);
   const gp = HERO.greetingPixel;
   const [, before, name] = hero.greeting.match(/^(.*?)\*\*(.+)\*\*$/) ?? [null, hero.greeting, ''];
-  const g1 = pixelText(before, x, 152, gp, C.text, { shadow: C.accentLo });
-  const g2 = name ? pixelText(name, x + pixelWidth(before, gp) + gp * 6 * (before.endsWith(' ') ? 0 : 1), 152, gp, C.accent, { shadow: C.accentLo }) : { svg: '' };
+  const g1 = pixelText(before, x, 152, gp, C.text, { shadow: C.accentLo, keepCase: true });
+  // The name starts on the next character cell (one space after "Hi, I'm").
+  const nameX = x + (before.length + (before && !before.endsWith(' ') ? 1 : 0)) * 6 * gp;
+  const g2 = name ? pixelText(name, nameX, 152, gp, C.accent, { shadow: C.accentLo, keepCase: true }) : { svg: '' };
   const rp = HERO.rolePixel;
   const prompt = pixelText('>', x, 222, rp, C.muted);
   const roles = roleLine(hero.roles, x + 2 * 6 * rp, 222, rp);
   css.push(...roles.css);
   const tagline = paragraph(hero.tagline, { x, y: 264, size: 22, width: HERO.textWidth, fill: C.muted, boldFill: C.text });
 
-  // Right: a pixel disc with a glow, the avatar floating in front of it,
-  // clipped by the panel's inner bottom edge so the bust never shows its cut.
-  const s = 5; // screen pixels per avatar pixel
-  const ax = 520;
-  const ay = inner.bottom - 57 * s;
-  const cx = ax + 30 * s;
-  const cy = ay + 27 * s;
-  const portrait = spriteSvg(AVATAR.portrait.rows, AVATAR.palette);
-  const blink = `<g transform="translate(${AVATAR.blink.x} ${AVATAR.blink.y})">${spriteSvg(AVATAR.blink.rows, AVATAR.palette)}</g>`;
+  // Right: the orbit of code symbols with a glow, and the avatar in front of
+  // it, one square per pixel. The shirt continues past the panel's inner
+  // bottom edge, so the bust never shows its cut, even while floating.
+  const s = 4; // screen pixels per avatar pixel
+  const { cx, cy } = ORBIT;
+  const ax = cx - 30.5 * s; // the face's axis (column 30) on the orbit's center
+  const ay = cy - 26 * s;
+  const rows = AVATAR.portrait.rows;
+  const extra = Math.ceil((inner.bottom + 12 - (ay + rows.length * s)) / s);
+  const portrait = pixelSvg([...rows, ...Array(Math.max(extra, 0)).fill(rows[rows.length - 1])], AVATAR.palette);
+  const blink = `<g transform="translate(${AVATAR.blink.x} ${AVATAR.blink.y})">${pixelSvg(AVATAR.blink.rows, AVATAR.palette)}</g>`;
+  const orbit = renderOrbit();
+  css.push(...orbit.css);
   css.push('@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}');
   css.push('@keyframes eyes{0%,91%{opacity:0}91.6%,94.4%{opacity:1}95%,100%{opacity:0}}');
   css.push('@keyframes spark{0%,100%{opacity:0;transform:scale(.4)}45%,55%{opacity:1;transform:scale(1)}}');
@@ -98,14 +152,15 @@ export function renderHero({ hero }) {
 
   const defs = `<clipPath id="hc"><rect x="${3 * U}" y="${3 * U}" width="${W - SHADOW - 6 * U}" height="${inner.bottom - 3 * U}"/></clipPath>
 <radialGradient id="glow"><stop offset="0" stop-color="${C.accent}" stop-opacity=".55"/><stop offset=".55" stop-color="${C.accent}" stop-opacity=".16"/><stop offset="1" stop-color="${C.accent}" stop-opacity="0"/></radialGradient>
-<clipPath id="rl"><rect x="${x}" y="200" width="${ax - x - 20}" height="60"/></clipPath>
+<clipPath id="rl"><rect x="${x}" y="200" width="${HERO.textWidth + 10}" height="60"/></clipPath>
+${orbit.defs}
 <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="7" y="7" width="2" height="2" fill="${C.muted}" fill-opacity=".09"/></pattern>`;
 
-  const body = `<rect x="${ax - 10}" y="${3 * U}" width="${inner.right - ax + 10}" height="${inner.bottom - 3 * U}" fill="url(#dots)"/>
+  const body = `<rect x="${cx - ORBIT.r - 40}" y="${3 * U}" width="${inner.right - cx + ORBIT.r + 40}" height="${inner.bottom - 3 * U}" fill="url(#dots)"/>
 <g clip-path="url(#hc)">
-<circle cx="${cx}" cy="${cy}" r="172" fill="url(#glow)" shape-rendering="geometricPrecision"/>
-${pixelDisc(cx, cy, 28, s, C.accent)}${pixelDisc(cx, cy, 27, s, C.bg2)}${pixelDisc(cx, cy, 24, s, C.bg3)}
-<g transform="translate(${ax} ${ay})"><g style="animation:float 5s ease-in-out infinite"><g transform="scale(${s})">${portrait}<g style="opacity:0;animation:eyes 4.6s linear 1.2s infinite">${blink}</g></g></g></g>
+<circle cx="${cx}" cy="${cy}" r="${ORBIT.r + 40}" fill="url(#glow)" shape-rendering="geometricPrecision"/>
+${orbit.svg}
+<g transform="translate(${n(ax)} ${n(ay)})"><g style="animation:float 5s ease-in-out infinite"><g transform="scale(${s})">${portrait}<g style="opacity:0;animation:eyes 4.6s linear 1.2s infinite">${blink}</g></g></g></g>
 </g>
 ${sparkles}
 <g ${enter(0.1)}>${star(x + 6, 128.75, 3, C.accent)}${label.svg}</g>

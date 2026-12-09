@@ -71,3 +71,17 @@ test('merging keeps the portrait light', () => {
 test('a sprite with an unknown color is refused', () => {
   assert.throws(() => spriteSvg(['.Z.'], palette), /Sprite uses "Z", which is not in the palette/);
 });
+
+// The face's axis is column 30: every row reads the same mirrored around it,
+// so eyes, lids, nose and mouth sit at the same height on both sides.
+test('the portrait and the blink frame are symmetric', () => {
+  portrait.rows.forEach((row, y) => {
+    for (let x = 1; x < 60; x++) assert.equal(row[x], row[60 - x], `pixel ${x},${y} vs ${60 - x},${y}`);
+  });
+  blink.rows.forEach((row, y) => {
+    for (let i = 0; i < row.length; i++) {
+      const mirror = 60 - (blink.x + i) - blink.x;
+      assert.equal(row[i], row[mirror], `blink pixel ${blink.x + i},${blink.y + y}`);
+    }
+  });
+});

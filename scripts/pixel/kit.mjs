@@ -177,13 +177,28 @@ export const GLYPHS = {
   '%': '11001 11010 00010 00100 01000 01011 10011', '*': '00000 10101 01110 11111 01110 10101 00000',
   '=': '00000 00000 11111 00000 11111 00000 00000', '@': '01110 10001 10111 10101 10111 10000 01111',
   '|': '00100 00100 00100 00100 00100 00100 00100', '[': '01110 01000 01000 01000 01000 01000 01110',
-  ']': '01110 00010 00010 00010 00010 00010 01110',
+  ']': '01110 00010 00010 00010 00010 00010 01110', '{': '00110 01000 01000 11000 01000 01000 00110',
+  '}': '01100 00010 00010 00011 00010 00010 01100', 'Â': '00100 01010 00000 01110 10001 11111 10001',
+  // Lowercase, drawn only where the text asks to keep its case (the greeting).
+  a: '00000 00000 01110 00001 01111 10001 01111', b: '10000 10000 10110 11001 10001 10001 11110',
+  c: '00000 00000 01110 10000 10000 10001 01110', d: '00001 00001 01101 10011 10001 10001 01111',
+  e: '00000 00000 01110 10001 11111 10000 01110', f: '00110 01001 01000 11100 01000 01000 01000',
+  g: '00000 01111 10001 10001 01111 00001 01110', h: '10000 10000 10110 11001 10001 10001 10001',
+  i: '00100 00000 01100 00100 00100 00100 01110', j: '00010 00000 00110 00010 00010 10010 01100',
+  k: '10000 10000 10010 10100 11000 10100 10010', l: '01100 00100 00100 00100 00100 00100 01110',
+  m: '00000 00000 11010 10101 10101 10001 10001', n: '00000 00000 10110 11001 10001 10001 10001',
+  o: '00000 00000 01110 10001 10001 10001 01110', p: '00000 00000 11110 10001 11110 10000 10000',
+  q: '00000 00000 01101 10011 01111 00001 00001', r: '00000 00000 10110 11001 10000 10000 10000',
+  s: '00000 00000 01110 10000 01110 00001 11110', t: '01000 01000 11100 01000 01000 01001 00110',
+  u: '00000 00000 10001 10001 10001 10011 01101', v: '00000 00000 10001 10001 10001 01010 00100',
+  w: '00000 00000 10001 10001 10101 10101 01010', x: '00000 00000 10001 01010 00100 01010 10001',
+  y: '00000 00000 10001 10001 01111 00001 01110', z: '00000 00000 11111 00010 00100 01000 11111',
 };
 export const PIXEL_CHARS = Object.keys(GLYPHS).join('');
 
-export function checkPixel(value, field) {
-  for (const ch of String(value).toUpperCase()) {
-    if (!GLYPHS[ch]) throw new Error(`${field}: "${ch}" is not in the pixel font (use A-Z, 0-9 and ${PIXEL_CHARS.replace(/[A-Z0-9]/g, '')})`);
+export function checkPixel(value, field, { keepCase = false } = {}) {
+  for (const ch of keepCase ? String(value) : String(value).toUpperCase()) {
+    if (!GLYPHS[ch]) throw new Error(`${field}: "${ch}" is not in the pixel font (use A-Z, ${keepCase ? 'a-z, ' : ''}0-9 and ${PIXEL_CHARS.replace(/[A-Za-z0-9]/g, '')})`);
   }
 }
 
@@ -192,8 +207,9 @@ export const pixelWidth = (value, p) => (String(value).length * 6 - 1) * p;
 
 // Pixel text as merged rectangles in glyph units, scaled by p. With a shadow,
 // the same text is drawn one unit down-right in the shadow color first.
-export function pixelText(value, x, y, p, fill, { shadow } = {}) {
-  const chars = [...String(value).toUpperCase()];
+// Text is drawn in capitals unless keepCase is set.
+export function pixelText(value, x, y, p, fill, { shadow, keepCase = false } = {}) {
+  const chars = [...(keepCase ? String(value) : String(value).toUpperCase())];
   const rows = Array.from({ length: 7 }, () => '');
   chars.forEach((ch, i) => {
     const glyph = GLYPHS[ch];

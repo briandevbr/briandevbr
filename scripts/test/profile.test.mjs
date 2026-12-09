@@ -61,5 +61,6 @@ test('certificates are optional but checked when present', () => {
 });
 
 test('stack items fit their chip', () => {
-  assert.throws(changed((p) => { p.stack.next = ['A VERY LONG TOOL NAME']; }), /stack item too long \(21 > 15\): A VERY LONG TOOL NAME/);
+  assert.throws(changed((p) => { p.stack.next = ['A VERY LONG TOOL NAME, REALLY']; }), /stack item too long \(29 > 24\): A VERY LONG TOOL NAME, REALLY/);
+  assert.doesNotThrow(changed((p) => { p.stack.groups[0].items = ['Python (em aprendizado)', 'HTML Semântico']; }));
 });

@@ -1,7 +1,7 @@
 // Every panel below the hero, all 840 wide in the same game-window frame:
 // the stack strip, About (with the setup scene), Education (with the level
 // path), Certificates, the live projects, Stats, the snake and Contact.
-import { ICONS } from './icons.mjs';
+import { iconFor } from './icons.mjs';
 import { C, PAD, SHADOW, U, W, enter, escapeXml, heading, measure, notched, panel, paragraph, pixelText, pixelWidth, plain, star, text } from './kit.mjs';
 import { pathScene, setupScene } from './scenes.mjs';
 
@@ -29,12 +29,12 @@ function tag(label, x, y, { p = 2.5, color = C.accent, plate = C.bg3 } = {}) {
   return { svg: `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(11 * p)}" fill="${plate}"/>${pixelText(label, x + 3 * p, y + 2 * p, p, color).svg}`, width: w, height: 11 * p };
 }
 
-const logo = (name, x, y, size, fill) => (ICONS[name]
-  ? `<svg x="${n(x)}" y="${n(y)}" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="geometricPrecision"><path fill="${fill}" d="${ICONS[name]}"/></svg>`
+const logo = (name, x, y, size, fill) => (iconFor(name)
+  ? `<svg x="${n(x)}" y="${n(y)}" width="${size}" height="${size}" viewBox="0 0 24 24" shape-rendering="geometricPrecision"><path fill="${fill}" d="${iconFor(name)}"/></svg>`
   : '');
 
 // ── Stack strip ─────────────────────────────────────────────────────────────
-export const STACK_ITEM_MAX = 15;
+export const STACK_ITEM_MAX = 24;
 export function renderStack({ groups, next }) {
   const items = [...groups.flatMap((g) => g.items).map((name) => ({ name, next: false })), ...next.map((name) => ({ name, next: true }))];
   for (const { name } of items) {
@@ -47,7 +47,7 @@ export function renderStack({ groups, next }) {
   // One chip per tool: logo, then the name in pixels. Queued tools are dashed.
   let x = 0;
   const chips = items.map(({ name, next: queued }) => {
-    const hasLogo = Boolean(ICONS[name]);
+    const hasLogo = Boolean(iconFor(name));
     const w = 18 + (hasLogo ? 26 + 12 : 0) + pixelWidth(name, p) + 18 + (queued ? pixelWidth('NEXT', 2) + 14 : 0);
     const cx = x;
     x += w + 16;

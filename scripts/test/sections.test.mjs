@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { BUTTONS, renderButton, renderHero, renderNavItem } from '../pixel/hero.mjs';
-import { PAD, SHADOW, W, plain } from '../pixel/kit.mjs';
+import { BUTTONS, HERO, ORBIT, ORBIT_SYMBOLS, renderButton, renderHero, renderNavItem } from '../pixel/hero.mjs';
+import { ICONS, iconFor } from '../pixel/icons.mjs';
+import { PAD, SHADOW, U, W, plain } from '../pixel/kit.mjs';
 import { litBlocks, pathStops, renderAbout, renderCertificates, renderContact, renderEducation, renderSectionTitle, renderShowcase, renderStack, renderStats, wrapSnake } from '../pixel/sections.mjs';
 
 const PROFILE = JSON.parse(await readFile(new URL('../../profile.json', import.meta.url), 'utf8'));
@@ -87,7 +88,7 @@ test('the hero types every role and blinks', () => {
 // The float runs outside the sprite's scale, so it moves 9 screen pixels and
 // the bust never lifts off the panel's bottom edge.
 test('the avatar floats in screen pixels', () => {
-  assert.match(PANELS.hero, /<g style="animation:float 5s ease-in-out infinite"><g transform="scale\(5\)">/);
+  assert.match(PANELS.hero, /<g style="animation:float 5s ease-in-out infinite"><g transform="scale\(4\)">/);
   assert.match(PANELS.hero, /@keyframes float\{0%,100%\{transform:translateY\(0\)\}50%\{transform:translateY\(-9px\)\}\}/);
 });
 
@@ -128,7 +129,7 @@ test('education cards put the current entry first', () => {
 
 test('the stack strip scrolls and rejects long names', () => {
   assert.match(PANELS.stack, /@keyframes marquee/);
-  assert.throws(() => renderStack({ groups: [{ items: ['A REALLY LONG NAME'] }], next: [] }), /stack item too long/);
+  assert.throws(() => renderStack({ groups: [{ items: ['A REALLY LONG NAME, REALLY'] }], next: [] }), /stack item too long/);
 });
 
 test('a long site address breaks after a slash and stays in the panel', () => {
@@ -161,4 +162,44 @@ test('buttons and nav items say where they go', () => {
 
 test('contact shows its line', () => {
   assert.ok(words(PANELS.contact).includes(PROFILE.contact.text));
+});
+
+// The orbit: code symbols on a turning ring, each counter-turning at the same
+// speed so it stays upright; CSS only, nothing loaded from outside.
+test('the hero orbit turns slowly and keeps every symbol upright', () => {
+  const svg = PANELS.hero;
+  const period = +svg.match(/animation:orbit ([\d.]+)s linear infinite/)[1];
+  assert.ok(period >= 30 && period <= 40, `period ${period}`);
+  const upright = [...svg.matchAll(/animation:upright ([\d.]+)s linear infinite/g)].map((m) => +m[1]);
+  assert.equal(upright.length, ORBIT_SYMBOLS.length);
+  assert.ok(ORBIT_SYMBOLS.length >= 8 && ORBIT_SYMBOLS.length <= 10);
+  assert.ok(upright.every((p) => p === period));
+  assert.match(svg, /@keyframes orbit\{from\{transform:rotate\(0\)\}to\{transform:rotate\(360deg\)\}\}/);
+  assert.match(svg, /@keyframes upright\{from\{transform:rotate\(0\)\}to\{transform:rotate\(-360deg\)\}\}/);
+  assert.doesNotMatch(svg, /<script|href="http|url\(http|@import|<image/);
+});
+
+test('the orbit fits in the panel and clears the text column', () => {
+  const widest = Math.max(...ORBIT_SYMBOLS.map((s) => (s.text ? (s.text.length * 6 - 1) * (s.p ?? 3) : s.art[0].length * 3) / 2));
+  assert.ok(ORBIT.cx + ORBIT.r + widest < W - SHADOW - 3 * U, 'right edge');
+  assert.ok(ORBIT.cx - ORBIT.r - widest > PAD + 4 + HERO.textWidth + 8, 'text column');
+  assert.ok(ORBIT.cy - ORBIT.r - 12 > 3 * U, 'top edge');
+});
+
+test('stack chips find the logo of a described item', () => {
+  assert.equal(iconFor('Python (em aprendizado)'), ICONS.Python);
+  assert.equal(iconFor('HTML Semântico'), ICONS.HTML);
+  assert.equal(iconFor('CSS moderno'), ICONS.CSS);
+  assert.equal(iconFor('JavaScript (DOM)'), ICONS.JavaScript);
+  assert.equal(iconFor('Pop!_OS'), ICONS['Pop!_OS']);
+  assert.equal(iconFor('Nothing'), undefined);
+});
+
+test('the typed role ends well before the orbit', () => {
+  const rp = HERO.rolePixel;
+  const widest = Math.max(...ORBIT_SYMBOLS.map((s) => (s.text ? (s.text.length * 6 - 1) * (s.p ?? 3) : s.art[0].length * 3) / 2));
+  for (const role of PROFILE.hero.roles) {
+    const end = PAD + 4 + 12 * rp + (role.length * 6 - 1) * rp + 3 * rp;
+    assert.ok(end + 24 < ORBIT.cx - ORBIT.r - widest, role);
+  }
 });

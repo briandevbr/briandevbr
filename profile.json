@@ -2,9 +2,9 @@
   "name": "DAVID BRIAN",
   "hero": {
     "label": "DAVID BRIAN · OLINDA, PE",
-    "greeting": "HI, I'M **DAVID**",
-    "roles": ["BACKEND DEVELOPER", "NODE.JS & EXPRESS", "TERMINAL AUTOMATION", "FULL-STACK IN TRAINING"],
-    "tagline": "Node.js, Express and the terminal — one small tested module at a time."
+    "greeting": "Hi, I'm **Brian**",
+    "roles": ["JAVASCRIPT & THE DOM", "SEMANTIC HTML & CSS", "CLEAN, MODULAR CODE", "LEARNING PYTHON"],
+    "tagline": "JavaScript (DOM), semantic HTML and modern CSS — clean code and modular responsibilities."
   },
   "links": {
     "linkedin": "https://www.linkedin.com/in/david-brian-95b977425/",
@@ -12,16 +12,16 @@
     "cv": "assets/cv.pdf"
   },
   "about": {
-    "lead": "**Backend developer in training** — Node.js, Express and the terminal, one small tested module at a time.",
-    "intro": "I'm David, an 18-year-old Systems Analysis & Development student in my 2nd term at **Uninassau**, in Olinda, Pernambuco. Three processes are always running here:",
+    "lead": "**Developer in training** — JavaScript and the DOM, semantic HTML and modern CSS, written as clean code with one responsibility per module.",
+    "intro": "I'm Brian, an 18-year-old Systems Analysis & Development student in my 2nd term at **Uninassau**, in Olinda, Pernambuco. Three processes are always running here:",
     "processes": [
-      { "label": "BACKEND", "text": "Going from JavaScript fundamentals to **Node.js and Express** through the **freeCodeCamp Full Stack** curriculum, and covering what I write with **unit tests** (Vitest)." },
-      { "label": "TERMINAL", "text": "Automating my own setup: **dotfiles** is a modular terminal for beginners that runs bash, zsh and PowerShell on Linux, macOS and Windows. Daily driver: Pop!_OS." },
+      { "label": "WEB", "text": "Going from JavaScript fundamentals to **the DOM, semantic HTML and modern CSS** through the **freeCodeCamp Full Stack** curriculum, and covering what I write with **unit tests** (Vitest)." },
+      { "label": "PYTHON", "text": "Starting **Python** from the fundamentals, one small script at a time, with the same rule as the web: one responsibility per module. Daily driver: Pop!_OS." },
       { "label": "TEAMWORK", "text": "Shipping with classmates: college projects live on the web and a full restructure of the team game **Editorial da Mentira** — small commits, clear messages, one branch per feature." }
     ],
     "mission": "become a solid backend developer, then grow into fullstack, with my English leveling up at PROLINFO (UPE) along the way.",
     "studying": [
-      "**Node.js & Express** through the freeCodeCamp Full Stack curriculum",
+      "**JavaScript & the DOM** through the freeCodeCamp Full Stack curriculum",
       "**Unit tests** with Vitest",
       "**English** at PROLINFO (UPE)"
     ]
@@ -37,9 +37,9 @@
   },
   "stack": {
     "groups": [
-      { "dir": "backend", "items": ["Node.js", "Express", "REST APIs"] },
-      { "dir": "web", "items": ["JavaScript", "HTML", "CSS"] },
-      { "dir": "tooling", "items": ["Bash", "Git", "Vitest", "Pop!_OS"] }
+      { "dir": "backend", "items": ["Python (em aprendizado)"] },
+      { "dir": "web", "items": ["JavaScript (DOM)", "HTML Semântico", "CSS moderno"] },
+      { "dir": "tooling", "items": ["Git", "Vitest", "Pop!_OS"] }
     ],
     "next": ["SQL", "TypeScript"]
   }

@@ -40,3 +40,15 @@ export function spriteSvg(rows, palette) {
   }
   return out.join('');
 }
+
+// One 1×1 square per pixel, exactly as stored in the grid: a subpath each,
+// one path per color (a <rect> per pixel would weigh three times as much).
+export function pixelSvg(rows, palette) {
+  const byKey = new Map();
+  rows.forEach((row, y) => [...row].forEach((key, x) => {
+    if (key === '.') return;
+    if (!palette[key]) throw new Error(`Sprite uses "${key}", which is not in the palette`);
+    (byKey.get(key) ?? byKey.set(key, []).get(key)).push(`M${x} ${y}h1v1h-1z`);
+  }));
+  return [...byKey].map(([key, squares]) => `<path fill="${palette[key]}" d="${squares.join('')}"/>`).join('');
+}

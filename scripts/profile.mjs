@@ -38,7 +38,7 @@ export function validateProfile(p) {
   str(p.name, 'name');
   const h = p.hero ?? fail('hero is required');
   checkPixel(str(h.label, 'hero.label', LIMITS.label), 'hero.label');
-  checkPixel(plain(str(h.greeting, 'hero.greeting', LIMITS.greeting)), 'hero.greeting');
+  checkPixel(plain(str(h.greeting, 'hero.greeting', LIMITS.greeting)), 'hero.greeting', { keepCase: true });
   list(h.roles, 'hero.roles', 1, LIMITS.roles).forEach((r, i) => checkPixel(str(r, `hero.roles[${i}]`, LIMITS.role), `hero.roles[${i}]`));
   str(h.tagline, 'hero.tagline', LIMITS.tagline);
 
